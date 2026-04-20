@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-white text-zinc-900 dark:bg-black dark:text-zinc-100">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased bg-white dark:bg-black`}>
+      <body className="min-h-full flex flex-col bg-transparent text-zinc-900 dark:text-zinc-100">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

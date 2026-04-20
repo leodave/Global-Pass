@@ -86,7 +86,8 @@ export default function HomePage() {
   const { user } = useAuth();
 
   return (
-    <div className="space-y-24 pb-16">
+    <div className="relative min-h-screen space-y-24 pb-16">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-emerald-100 via-teal-50 to-green-100 dark:from-emerald-950/30 dark:via-black dark:to-teal-950/30" />
       {/* Hero */}
       <section className="relative overflow-hidden pt-12 text-center sm:pt-20">
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-emerald-50 to-transparent dark:from-emerald-950/20 dark:to-transparent" />
@@ -132,6 +133,13 @@ export default function HomePage() {
                 Browse Services
               </Link>
             )}
+          </div>
+
+          {/* Contact shortcuts */}
+          <div className="flex flex-wrap justify-center gap-4 pt-4 text-sm text-zinc-500">
+            <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-600">💬 WhatsApp</a>
+            <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-600">✈️ Telegram</a>
+            <a href="mailto:support@globalpass.com" className="hover:text-emerald-600">📧 Email</a>
           </div>
         </div>
       </section>
@@ -218,26 +226,36 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {!user ? (
-            <Link
-              href="/signup"
-              className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
-            >
-              Create Free Account
-            </Link>
+            <>
+              <Link
+                href="/signup"
+                className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+              >
+                Create Free Account
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-full border border-white/30 px-7 py-3 text-sm font-semibold transition hover:bg-white/10"
+              >
+                Log In
+              </Link>
+            </>
           ) : (
-            <Link
-              href="/booking"
-              className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
-            >
-              Browse Services
-            </Link>
+            <>
+              <Link
+                href="/booking"
+                className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+              >
+                Browse Services
+              </Link>
+              <Link
+                href="/contact"
+                className="rounded-full border border-white/30 px-7 py-3 text-sm font-semibold transition hover:bg-white/10"
+              >
+                Contact Us
+              </Link>
+            </>
           )}
-          <Link
-            href="/support"
-            className="rounded-full border border-white/30 px-7 py-3 text-sm font-semibold transition hover:bg-white/10"
-          >
-            Contact Support
-          </Link>
         </div>
       </section>
     </div>

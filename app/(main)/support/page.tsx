@@ -1,56 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 
 const faqs = [
-  { q: "How do I book a pass?", a: "Browse available passes on the Booking page, select one, and proceed to payment." },
-  { q: "Can I cancel a booking?", a: "Yes, go to Profile → My Bookings and cancel within 24 hours for a full refund." },
-  { q: "What payment methods are accepted?", a: "We accept all major credit and debit cards." },
-  { q: "How do I contact support?", a: "Use the form below or email support@globalpass.com." },
+  {
+    q: "How do I book a service?",
+    a: "Go to the \"Services\" page from the menu at the top. Browse the available services, click \"View Details\" on the one you want, then click \"Continue to Payment\" to complete your booking.",
+  },
+  {
+    q: "How do I upload my payment proof?",
+    a: "After selecting a service, you'll be taken to the payment page. Click the upload area to choose a screenshot, photo, or PDF of your payment receipt. Then click \"Submit Payment Proof\". Our team will verify it within 24 hours.",
+  },
+  {
+    q: "Can I cancel a booking?",
+    a: "Yes! Go to \"My Account\" → \"My Bookings\" and cancel within 24 hours for a full refund. After 24 hours, please contact us for help.",
+  },
+  {
+    q: "What payment methods do you accept?",
+    a: "We accept bank transfers and mobile payments. After you pay, simply upload a photo or screenshot of your receipt on our platform.",
+  },
+  {
+    q: "How long does it take to verify my payment?",
+    a: "Most payments are verified within 24 hours. You'll receive an email confirmation once it's done. If it takes longer, contact us via WhatsApp or Telegram.",
+  },
+  {
+    q: "I'm having trouble logging in. What should I do?",
+    a: "Make sure you're using the same email you signed up with. If you forgot your password, contact us via WhatsApp or Telegram and we'll help you reset it.",
+  },
 ];
 
 export default function SupportPage() {
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
   return (
-    <div className="mx-auto max-w-2xl space-y-10">
-      <h1 className="text-2xl font-bold">Support</h1>
+    <div className="relative mx-auto max-w-2xl space-y-10">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-yellow-100 via-amber-50 to-lime-100 dark:from-yellow-950/30 dark:via-black dark:to-lime-950/30" />
+      <div>
+        <h1 className="text-2xl font-bold">❓ Help & FAQ</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Find answers to common questions below. Click on a question to see the answer.
+        </p>
+      </div>
 
-      {/* FAQ */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Frequently Asked Questions</h2>
         {faqs.map((f, i) => (
-          <details key={i} className="rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <summary className="cursor-pointer font-medium">{f.q}</summary>
-            <p className="mt-2 text-sm text-zinc-500">{f.a}</p>
+          <details key={i} className="group rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800">
+            <summary className="cursor-pointer font-medium group-open:text-emerald-600 dark:group-open:text-emerald-400">
+              {f.q}
+            </summary>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-500">{f.a}</p>
           </details>
         ))}
       </section>
 
-      {/* Contact form */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Contact Us</h2>
-        {submitted ? (
-          <p className="rounded-lg bg-green-50 p-4 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400">
-            Thanks! We&apos;ll get back to you within 24 hours.
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input type="email" placeholder="Your email" required
-              className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900" />
-            <textarea placeholder="Describe your issue..." required rows={4}
-              className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900" />
-            <button className="rounded-lg bg-zinc-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-black">
-              Send Message
-            </button>
-          </form>
-        )}
-      </section>
+      <div className="rounded-xl border border-zinc-200 p-6 text-center dark:border-zinc-800">
+        <p className="font-medium">Still need help?</p>
+        <p className="mt-1 text-sm text-zinc-500">Reach out to us directly — we respond within 24 hours.</p>
+        <Link
+          href="/contact"
+          className="mt-4 inline-block rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          Contact Us →
+        </Link>
+      </div>
     </div>
   );
 }

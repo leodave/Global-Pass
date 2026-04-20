@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useState } from "react";
 
+const navLinks = [
+  { href: "/home", label: "Home", icon: "🏠" },
+  { href: "/booking", label: "Services", icon: "📋" },
+  { href: "/support", label: "Help", icon: "❓" },
+  { href: "/contact", label: "Contact", icon: "📞" },
+];
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,21 +23,24 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-6 text-sm md:flex">
-          <Link href="/home" className="hover:text-zinc-600 dark:hover:text-zinc-300">Home</Link>
-          <Link href="/booking" className="hover:text-zinc-600 dark:hover:text-zinc-300">Booking</Link>
-          <Link href="/payments" className="hover:text-zinc-600 dark:hover:text-zinc-300">Payments</Link>
-          <Link href="/support" className="hover:text-zinc-600 dark:hover:text-zinc-300">Support</Link>
+        <div className="hidden items-center gap-5 text-sm md:flex">
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="flex items-center gap-1.5 hover:text-emerald-600 dark:hover:text-emerald-400">
+              <span>{link.icon}</span> {link.label}
+            </Link>
+          ))}
           {user ? (
-            <div className="flex items-center gap-4">
-              <Link href="/profile" className="hover:text-zinc-600 dark:hover:text-zinc-300">Profile</Link>
+            <div className="flex items-center gap-3">
+              <Link href="/profile" className="flex items-center gap-1.5 hover:text-emerald-600 dark:hover:text-emerald-400">
+                <span>👤</span> My Account
+              </Link>
               <button onClick={logout} className="rounded-full bg-emerald-600 px-4 py-1.5 text-white hover:bg-emerald-700">
-                Logout
+                Log Out
               </button>
             </div>
           ) : (
-            <Link href="/login" className="rounded-full bg-emerald-600 px-4 py-1.5 text-white hover:bg-emerald-700">
-              Login
+            <Link href="/login" className="rounded-full bg-emerald-600 px-5 py-2 text-white hover:bg-emerald-700">
+              Log In / Sign Up
             </Link>
           )}
         </div>
@@ -47,18 +57,25 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="flex flex-col gap-3 border-t border-zinc-200 px-4 py-4 text-sm md:hidden dark:border-zinc-800">
-          <Link href="/home" onClick={() => setMenuOpen(false)}>Home</Link>
-          <Link href="/booking" onClick={() => setMenuOpen(false)}>Booking</Link>
-          <Link href="/payments" onClick={() => setMenuOpen(false)}>Payments</Link>
-          <Link href="/support" onClick={() => setMenuOpen(false)}>Support</Link>
+        <div className="flex flex-col gap-4 border-t border-zinc-200 px-4 py-4 text-sm md:hidden dark:border-zinc-800">
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 text-base">
+              <span>{link.icon}</span> {link.label}
+            </Link>
+          ))}
           {user ? (
             <>
-              <Link href="/profile" onClick={() => setMenuOpen(false)}>Profile</Link>
-              <button onClick={logout} className="text-left text-red-600">Logout</button>
+              <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 text-base">
+                <span>👤</span> My Account
+              </Link>
+              <button onClick={logout} className="flex items-center gap-2 text-base text-red-600">
+                <span>🚪</span> Log Out
+              </button>
             </>
           ) : (
-            <Link href="/login" onClick={() => setMenuOpen(false)}>Login</Link>
+            <Link href="/login" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 text-base font-medium text-emerald-600">
+              <span>🔑</span> Log In / Sign Up
+            </Link>
           )}
         </div>
       )}

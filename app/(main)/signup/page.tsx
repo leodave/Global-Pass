@@ -12,6 +12,7 @@ export default function SignupPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,46 +23,104 @@ export default function SignupPage() {
       setUser(res.data);
       router.push("/home");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Signup failed");
+      setError(err instanceof Error ? err.message : "Signup failed. Please try again or contact support.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center py-16">
+    <div className="relative flex flex-1 items-center justify-center py-16">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100 dark:from-violet-950/30 dark:via-black dark:to-fuchsia-950/30" />
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Create Account</h1>
-          <p className="mt-1 text-sm text-zinc-500">Join Global Pass today</p>
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl dark:bg-emerald-900/30">
+            🚀
+          </div>
+          <h1 className="text-2xl font-bold">Create Your Account</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            It only takes a minute. Fill in the 3 fields below to get started.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && <p className="rounded bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20">{error}</p>}
+          {error && (
+            <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/20">
+              <p className="text-sm font-medium text-red-600">⚠️ {error}</p>
+            </div>
+          )}
 
-          <input
-            type="text" placeholder="Full Name" required value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-white"
-          />
-          <input
-            type="email" placeholder="Email" required value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-white"
-          />
-          <input
-            type="password" placeholder="Password (min 8 chars)" required minLength={8} value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-white"
-          />
+          <div>
+            <label htmlFor="name" className="mb-1 block text-sm font-medium">
+              Full Name
+            </label>
+            <input
+              id="name"
+              type="text"
+              placeholder="e.g. Abebe Kebede"
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-emerald-400"
+            />
+            <p className="mt-1 text-xs text-zinc-400">Your first and last name</p>
+          </div>
 
-          <button disabled={loading} className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
-            {loading ? "Creating..." : "Sign Up"}
+          <div>
+            <label htmlFor="email" className="mb-1 block text-sm font-medium">
+              Email Address
+            </label>
+            <input
+              id="email"
+              type="email"
+              placeholder="example@email.com"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-emerald-400"
+            />
+            <p className="mt-1 text-xs text-zinc-400">We&apos;ll send booking confirmations here</p>
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-1 block text-sm font-medium">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPw ? "text" : "password"}
+                placeholder="At least 8 characters"
+                required
+                minLength={8}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 pr-16 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-emerald-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-600"
+              >
+                {showPw ? "Hide" : "Show"}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-zinc-400">Must be at least 8 characters long</p>
+          </div>
+
+          <button
+            disabled={loading}
+            className="w-full rounded-lg bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            {loading ? "Creating your account..." : "Sign Up — It's Free"}
           </button>
         </form>
 
         <p className="text-center text-sm text-zinc-500">
-          Already have an account? <Link href="/login" className="font-medium text-emerald-600 dark:text-emerald-400">Log in</Link>
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-emerald-600 dark:text-emerald-400">
+            Log in here
+          </Link>
         </p>
       </div>
     </div>
