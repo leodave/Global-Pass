@@ -1,64 +1,77 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth-context";
 import { Product } from "@/lib/types";
 import Link from "next/link";
+import AuthGuard from "@/components/AuthGuard";
 
-export default function BookingDetailPage() {
+function BookingDetailContent() {
   const { id } = useParams<{ id: string }>();
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
   const [product, setProduct] = useState<Product | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!isLoading && !user) { router.push("/login"); return; }
-    if (id && user) api.products.getById(id).then((res) => setProduct(res.data)).catch(() => {});
-  }, [id, user, isLoading, router]);
+    if (id) {
+      api.products.getById(id)
+        .then((res) => setProduct(res.data))
+        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load service details."));
+    }
+  }, [id]);
 
-  if (isLoading || !user) return null;
+  if (error) {
+    return (
+      <div className="py-16 text-center" role="alert">
+        <p className="text-3xl" aria-hidden="true">⚠️</p>
+        <p className="mt-2 font-medium">Failed to load service</p>
+        <p className="mt-1 text-sm text-zinc-500">{error}</p>
+        <Link href="/booking" className="mt-3 inline-block text-sm font-medium text-emerald-600 hover:underline">
+          ← Back to all services
+        </Link>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
       <div className="py-16 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" />
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading" />
         <p className="mt-3 text-sm text-zinc-500">Loading service details...</p>
       </div>
     );
   }
 
   return (
-    <div className="relative mx-auto max-w-2xl space-y-6">
+    <div className="relative mx-auto max-w-2xl space-y-5 sm:space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-cyan-100 via-teal-50 to-emerald-100 dark:from-cyan-950/30 dark:via-black dark:to-emerald-950/30" />
       <Link href="/booking" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
         ← Back to all services
       </Link>
 
-      {/* Steps indicator */}
-      <div className="flex items-center gap-2 text-xs text-zinc-400">
-        <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+      {/* Steps - scrollable on mobile */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-zinc-400 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Booking progress">
+        <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1.5 font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
           Step 1: Review
         </span>
-        <span>→</span>
-        <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Step 2: Upload Payment</span>
-        <span>→</span>
-        <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Step 3: Done ✅</span>
+        <span aria-hidden="true" className="shrink-0">→</span>
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 2: Payment</span>
+        <span aria-hidden="true" className="shrink-0">→</span>
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done ✅</span>
       </div>
 
-      <h1 className="text-3xl font-bold">{product.name}</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">{product.description}</p>
+      <h1 className="text-2xl font-bold sm:text-3xl">{product.name}</h1>
+      <p className="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{product.description}</p>
 
-      <div className="rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
+      <div className="rounded-xl border border-zinc-200 p-4 sm:p-6 dark:border-zinc-800">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm text-zinc-500">Total Price</p>
-            <p className="text-3xl font-bold">{product.currency} {product.amount?.toFixed(2)}</p>
+            <p className="text-2xl font-bold sm:text-3xl">{product.currency} {product.amount?.toFixed(2)}</p>
           </div>
           <Link
             href={`/payments?productId=${product.id}`}
-            className="rounded-full bg-emerald-600 px-8 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700"
+            className="w-full rounded-full bg-emerald-600 px-8 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.98] sm:w-auto"
           >
             Continue to Payment →
           </Link>
@@ -70,5 +83,13 @@ export default function BookingDetailPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function BookingDetailPage() {
+  return (
+    <AuthGuard>
+      <BookingDetailContent />
+    </AuthGuard>
   );
 }

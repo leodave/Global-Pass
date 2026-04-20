@@ -1,30 +1,55 @@
 import Link from "next/link";
+import Logo from "@/components/Logo";
+
+const footerLinks = [
+  { href: "/home", label: "Home", icon: "🏠" },
+  { href: "/booking", label: "Services", icon: "📋" },
+  { href: "/support", label: "Help", icon: "❓" },
+  { href: "/contact", label: "Contact", icon: "📞" },
+];
+
+const socialLinks = [
+  { href: "https://wa.me/251900000000", label: "WhatsApp", icon: "💬" },
+  { href: "https://t.me/globalpass", label: "Telegram", icon: "✈️" },
+  { href: "mailto:support@globalpass.com", label: "Email", icon: "📧" },
+];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-start sm:justify-between">
+    <footer className="border-t border-zinc-200 dark:border-zinc-800" role="contentinfo">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div className="grid gap-8 text-center sm:grid-cols-3 sm:text-left">
           <div>
-            <p className="font-semibold"><span className="text-emerald-600">Global</span> Pass</p>
+            <p className="flex items-center gap-1.5 font-semibold"><span className="text-emerald-600">Global</span><Logo className="h-5 w-5" /><span>Pass</span></p>
             <p className="mt-1 text-sm text-zinc-500">Your trusted gateway for global payments</p>
           </div>
 
-          <div className="flex gap-6 text-sm text-zinc-500">
-            <Link href="/home" className="hover:text-emerald-600 dark:hover:text-emerald-400">🏠 Home</Link>
-            <Link href="/booking" className="hover:text-emerald-600 dark:hover:text-emerald-400">📋 Services</Link>
-            <Link href="/support" className="hover:text-emerald-600 dark:hover:text-emerald-400">❓ Help</Link>
-            <Link href="/contact" className="hover:text-emerald-600 dark:hover:text-emerald-400">📞 Contact</Link>
-          </div>
+          <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-zinc-500 sm:justify-start">
+            {footerLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="py-1 hover:text-emerald-600 dark:hover:text-emerald-400">
+                <span aria-hidden="true">{link.icon}</span> {link.label}
+              </Link>
+            ))}
+          </nav>
 
-          <div className="flex gap-4 text-sm">
-            <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-emerald-600" title="WhatsApp">💬</a>
-            <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-emerald-600" title="Telegram">✈️</a>
-            <a href="mailto:support@globalpass.com" className="text-zinc-500 hover:text-emerald-600" title="Email">📧</a>
+          <div className="flex justify-center gap-5 sm:justify-end" aria-label="Social links">
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600"
+                aria-label={link.label}
+              >
+                <span aria-hidden="true">{link.icon}</span>
+                <span className="hidden sm:inline">{link.label}</span>
+              </a>
+            ))}
           </div>
         </div>
 
-        <p className="mt-8 text-center text-sm text-zinc-400">© {new Date().getFullYear()} Global Pass</p>
+        <p className="mt-8 text-center text-xs text-zinc-400 sm:text-sm">© {new Date().getFullYear()} Global Pass. All rights reserved.</p>
       </div>
     </footer>
   );

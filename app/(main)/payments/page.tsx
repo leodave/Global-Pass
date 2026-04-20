@@ -6,8 +6,10 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Product } from "@/lib/types";
 import Link from "next/link";
+import AuthGuard from "@/components/AuthGuard";
 
 const ACCEPTED_TYPES = "image/png,image/jpeg,image/jpg,image/webp,application/pdf";
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 function PaymentForm() {
   const searchParams = useSearchParams();
@@ -24,22 +26,19 @@ function PaymentForm() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!user) { router.push("/login"); return; }
-    if (productId) api.products.getById(productId).then((res) => setProduct(res.data)).catch(() => {});
+    if (productId) {
+      api.products.getById(productId)
+        .then((res) => setProduct(res.data))
+        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load product."));
+    }
   }, [productId, user, router]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
-
-    if (selected.size > 10 * 1024 * 1024) {
-      setError("File is too large. Maximum size is 10 MB.");
-      return;
-    }
-
+    if (selected.size > MAX_FILE_SIZE) { setError("File is too large. Maximum size is 10 MB."); return; }
     setFile(selected);
     setError("");
-
     if (selected.type.startsWith("image/")) {
       const reader = new FileReader();
       reader.onload = (ev) => setPreview(ev.target?.result as string);
@@ -60,117 +59,95 @@ function PaymentForm() {
     if (!file) { setError("Please upload your payment proof before submitting."); return; }
     setSubmitting(true);
     setError("");
-    // TODO: Replace with real API call to upload file
-    await new Promise((r) => setTimeout(r, 1500));
-    setSubmitting(false);
-    setSuccess(true);
+    try {
+      // TODO: Replace with real API call
+      await new Promise((r) => setTimeout(r, 1500));
+      setSuccess(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (success) {
     return (
-      <div className="mx-auto max-w-md space-y-4 pt-12 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-4xl dark:bg-green-900/30">
-          ✅
-        </div>
-        <h1 className="text-2xl font-bold">Payment Proof Submitted!</h1>
-        <p className="text-zinc-500">
+      <div className="mx-auto max-w-md space-y-4 px-2 pt-8 text-center sm:pt-12">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl sm:h-16 sm:w-16 sm:text-4xl dark:bg-green-900/30" aria-hidden="true">✅</div>
+        <h1 className="text-xl font-bold sm:text-2xl">Payment Proof Submitted!</h1>
+        <p className="text-sm text-zinc-500 sm:text-base">
           Your payment proof for <span className="font-medium text-zinc-900 dark:text-white">{product?.name}</span> has been received.
         </p>
-        <p className="text-sm text-zinc-400">
-          Our team will verify your payment and confirm your booking within 24 hours. You will receive a confirmation via email.
+        <p className="text-xs text-zinc-400 sm:text-sm">
+          Our team will verify your payment and confirm your booking within 24 hours.
         </p>
         <div className="flex flex-col gap-2 pt-2">
-          <button
-            onClick={() => router.push("/profile")}
-            className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
-          >
+          <button onClick={() => router.push("/profile")} className="w-full rounded-full bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 active:scale-[0.98]">
             View My Bookings
           </button>
-          <Link href="/booking" className="text-sm text-zinc-500 hover:underline">
-            Browse more services
-          </Link>
+          <Link href="/booking" className="py-2 text-sm text-zinc-500 hover:underline">Browse more services</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative mx-auto max-w-lg space-y-6">
+    <div className="relative mx-auto max-w-lg space-y-5 sm:space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-rose-100 via-pink-50 to-red-100 dark:from-rose-950/30 dark:via-black dark:to-red-950/30" />
-      {/* Steps indicator */}
-      <div className="flex items-center gap-2 text-xs text-zinc-400">
-        <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Step 1: Review ✓</span>
-        <span>→</span>
-        <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-          Step 2: Upload Payment
-        </span>
-        <span>→</span>
-        <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800">Step 3: Done</span>
+
+      {/* Steps - scrollable on mobile */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-zinc-400 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Payment progress">
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 1: Review ✓</span>
+        <span aria-hidden="true" className="shrink-0">→</span>
+        <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1.5 font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Step 2: Upload</span>
+        <span aria-hidden="true" className="shrink-0">→</span>
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done</span>
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold">📤 Upload Payment Proof</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          After you make your payment, upload a screenshot, photo, or PDF of your payment receipt below.
-        </p>
+        <h1 className="text-xl font-bold sm:text-2xl">📤 Upload Payment Proof</h1>
+        <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, or PDF of your payment receipt.</p>
       </div>
 
       {product && (
         <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
           <p className="text-sm text-zinc-500">Service booked:</p>
           <p className="mt-1 font-semibold">{product.name}</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-600">{product.currency} {product.amount?.toFixed(2)}</p>
+          <p className="mt-1 text-xl font-bold text-emerald-600 sm:text-2xl">{product.currency} {product.amount?.toFixed(2)}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
         {error && (
-          <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/20">
+          <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/20" role="alert">
             <p className="text-sm font-medium text-red-600">⚠️ {error}</p>
           </div>
         )}
 
-        {/* File upload area */}
         <div>
           <label className="mb-1 block text-sm font-medium">Payment Proof (required)</label>
-          <p className="mb-3 text-xs text-zinc-400">
-            Upload a screenshot, photo, or PDF of your payment receipt. Max 10 MB.
-          </p>
+          <p className="mb-3 text-xs text-zinc-400">Max 10 MB. PNG, JPG, WEBP, or PDF.</p>
 
           {!file ? (
-            <label
-              htmlFor="payment-file"
-              className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 p-8 text-center transition hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-zinc-700 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/10"
-            >
-              <span className="text-4xl">📎</span>
+            <label htmlFor="payment-file"
+              className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 p-6 text-center transition hover:border-emerald-400 hover:bg-emerald-50/50 active:bg-emerald-50 sm:p-8 dark:border-zinc-700 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/10">
+              <span className="text-3xl sm:text-4xl" aria-hidden="true">📎</span>
               <div>
-                <p className="font-medium text-emerald-600">Click here to choose a file</p>
+                <p className="font-medium text-emerald-600">Tap to choose a file</p>
                 <p className="mt-1 text-xs text-zinc-400">PNG, JPG, WEBP, or PDF — up to 10 MB</p>
               </div>
-              <input
-                ref={fileInputRef}
-                id="payment-file"
-                type="file"
-                accept={ACCEPTED_TYPES}
-                onChange={handleFileChange}
-                className="hidden"
-              />
+              <input ref={fileInputRef} id="payment-file" type="file" accept={ACCEPTED_TYPES} onChange={handleFileChange} className="hidden" />
             </label>
           ) : (
-            <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-              {preview && (
-                <img src={preview} alt="Payment proof preview" className="mb-3 max-h-48 rounded-lg object-contain" />
-              )}
-              <div className="flex items-center justify-between">
+            <div className="rounded-xl border border-zinc-200 p-3 sm:p-4 dark:border-zinc-800">
+              {preview && <img src={preview} alt="Payment proof preview" className="mb-3 max-h-40 w-full rounded-lg object-contain sm:max-h-48" />}
+              <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{file.name}</p>
-                  <p className="text-xs text-zinc-400">{(file.size / 1024 / 1024).toFixed(2)} MB · {file.type.split("/")[1].toUpperCase()}</p>
+                  <p className="text-xs text-zinc-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleRemoveFile}
-                  className="ml-3 rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                >
+                <button type="button" onClick={handleRemoveFile}
+                  className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 active:bg-red-100 dark:hover:bg-red-900/20">
                   Remove
                 </button>
               </div>
@@ -178,47 +155,29 @@ function PaymentForm() {
           )}
         </div>
 
-        {/* Optional note */}
         <div>
-          <label htmlFor="payment-note" className="mb-1 block text-sm font-medium">
-            Additional Note (optional)
-          </label>
-          <textarea
-            id="payment-note"
-            placeholder="e.g. I paid via bank transfer, reference number is 12345..."
-            rows={3}
-            value={note}
+          <label htmlFor="payment-note" className="mb-1 block text-sm font-medium">Additional Note (optional)</label>
+          <textarea id="payment-note" placeholder="e.g. Bank transfer, ref #12345..." rows={3} value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          <p className="mt-1 text-xs text-zinc-400">Add any details that help us verify your payment faster</p>
+            className="w-full rounded-lg border border-zinc-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 sm:py-2.5 dark:border-zinc-700 dark:bg-zinc-900" />
         </div>
 
         <div className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500 dark:bg-zinc-900">
-          🔒 Your files are securely uploaded. Our team will review and confirm within 24 hours.
+          🔒 Your files are securely uploaded. We&apos;ll review within 24 hours.
         </div>
 
-        <button
-          disabled={submitting || !file}
-          className="w-full rounded-lg bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
+        <button disabled={submitting || !file}
+          className="w-full rounded-lg bg-emerald-600 py-3.5 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50">
           {submitting ? "Submitting — please wait..." : "Submit Payment Proof"}
         </button>
       </form>
 
-      {/* Contact for help */}
       <div className="rounded-lg border border-zinc-200 p-4 text-center text-sm dark:border-zinc-800">
-        <p className="text-zinc-500">Need help with your payment?</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">
-            💬 WhatsApp
-          </a>
-          <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">
-            ✈️ Telegram
-          </a>
-          <a href="mailto:support@globalpass.com" className="text-emerald-600 hover:underline">
-            📧 Email
-          </a>
+        <p className="text-zinc-500">Need help?</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-4">
+          <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="py-1 text-emerald-600 hover:underline">💬 WhatsApp</a>
+          <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="py-1 text-emerald-600 hover:underline">✈️ Telegram</a>
+          <a href="mailto:support@globalpass.com" className="py-1 text-emerald-600 hover:underline">📧 Email</a>
         </div>
       </div>
     </div>
@@ -227,13 +186,15 @@ function PaymentForm() {
 
 export default function PaymentsPage() {
   return (
-    <Suspense fallback={
-      <div className="py-16 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" />
-        <p className="mt-3 text-sm text-zinc-500">Loading payment page...</p>
-      </div>
-    }>
-      <PaymentForm />
-    </Suspense>
+    <AuthGuard>
+      <Suspense fallback={
+        <div className="py-16 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading" />
+          <p className="mt-3 text-sm text-zinc-500">Loading payment page...</p>
+        </div>
+      }>
+        <PaymentForm />
+      </Suspense>
+    </AuthGuard>
   );
 }

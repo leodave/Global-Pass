@@ -18,8 +18,6 @@ export interface Product {
   name: string;
   description: string;
   pageLink: string;
-  loginUsername: string;
-  loginPassword: string;
   amount: number;
   currency: string;
   otherDetails: string;
@@ -34,4 +32,21 @@ export interface SignupRequest {
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+// Validation helpers
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export function isValidPassword(password: string): { valid: boolean; message: string } {
+  if (password.length < 8) return { valid: false, message: "Password must be at least 8 characters" };
+  if (!/[A-Z]/.test(password)) return { valid: false, message: "Password must contain an uppercase letter" };
+  if (!/[a-z]/.test(password)) return { valid: false, message: "Password must contain a lowercase letter" };
+  if (!/[0-9]/.test(password)) return { valid: false, message: "Password must contain a number" };
+  return { valid: true, message: "" };
+}
+
+export function sanitizeInput(input: string): string {
+  return input.replace(/[<>]/g, "").trim();
 }

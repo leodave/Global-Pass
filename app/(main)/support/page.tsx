@@ -31,32 +31,32 @@ const faqs = [
 
 export default function SupportPage() {
   return (
-    <div className="relative mx-auto max-w-2xl space-y-10">
+    <div className="relative mx-auto max-w-2xl space-y-8 sm:space-y-10">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-yellow-100 via-amber-50 to-lime-100 dark:from-yellow-950/30 dark:via-black dark:to-lime-950/30" />
       <div>
-        <h1 className="text-2xl font-bold">❓ Help & FAQ</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">❓ Help & FAQ</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Find answers to common questions below. Click on a question to see the answer.
+          Find answers to common questions below. Tap a question to see the answer.
         </p>
       </div>
 
-      <section className="space-y-3">
+      <section className="space-y-2 sm:space-y-3">
         {faqs.map((f, i) => (
-          <details key={i} className="group rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <summary className="cursor-pointer font-medium group-open:text-emerald-600 dark:group-open:text-emerald-400">
+          <details key={i} className="group rounded-lg border border-zinc-200 dark:border-zinc-800">
+            <summary className="cursor-pointer px-4 py-4 text-sm font-medium leading-relaxed group-open:text-emerald-600 sm:text-base dark:group-open:text-emerald-400">
               {f.q}
             </summary>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500">{f.a}</p>
+            <p className="px-4 pb-4 text-sm leading-relaxed text-zinc-500">{f.a}</p>
           </details>
         ))}
       </section>
 
-      <div className="rounded-xl border border-zinc-200 p-6 text-center dark:border-zinc-800">
+      <div className="rounded-xl border border-zinc-200 p-5 text-center sm:p-6 dark:border-zinc-800">
         <p className="font-medium">Still need help?</p>
         <p className="mt-1 text-sm text-zinc-500">Reach out to us directly — we respond within 24 hours.</p>
         <Link
           href="/contact"
-          className="mt-4 inline-block rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="mt-4 inline-block w-full rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.98] sm:w-auto sm:py-2.5"
         >
           Contact Us →
         </Link>

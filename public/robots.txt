@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /profile
+Disallow: /payments
+Disallow: /booking/
+
+Sitemap: https://globalpass.com/sitemap.xml
