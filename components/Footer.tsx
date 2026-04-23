@@ -15,8 +15,8 @@ const authLinks = [
 ];
 
 const socialLinks = [
-  { href: "https://wa.me/251900000000", label: "WhatsApp", icon: <MessageCircle size={14} /> },
-  { href: "https://t.me/globalpass", label: "Telegram", icon: <Send size={14} /> },
+  { href: "https://wa.me/34623294239", label: "WhatsApp", icon: <MessageCircle size={14} /> },
+  { href: "https://t.me/+34623294239", label: "Telegram", icon: <Send size={14} /> },
   { href: "mailto:support@globalpass.com", label: "Email", icon: <Mail size={14} /> },
 ];
 

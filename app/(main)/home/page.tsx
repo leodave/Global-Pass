@@ -91,8 +91,8 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-4 pt-4 text-sm text-zinc-500">
-            <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><MessageCircle size={14} /> WhatsApp</a>
-            <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Send size={14} /> Telegram</a>
+            <a href="https://wa.me/34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><MessageCircle size={14} /> WhatsApp</a>
+            <a href="https://t.me/+34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Send size={14} /> Telegram</a>
             <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Mail size={14} /> Email</a>
           </div>
         </div>

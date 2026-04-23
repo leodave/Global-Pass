@@ -7,8 +7,8 @@ import { useToast } from "@/components/Toast";
 import { MessageCircle, Send, Mail } from "lucide-react";
 
 const contacts = [
-  { icon: <MessageCircle size={24} />, label: "WhatsApp", href: "https://wa.me/251900000000", desc: "Chat with us instantly" },
-  { icon: <Send size={24} />, label: "Telegram", href: "https://t.me/globalpass", desc: "Message us on Telegram" },
+  { icon: <MessageCircle size={24} />, label: "WhatsApp", href: "https://wa.me/34623294239", desc: "Chat with us instantly" },
+  { icon: <Send size={24} />, label: "Telegram", href: "https://t.me/+34623294239", desc: "Message us on Telegram" },
   { icon: <Mail size={24} />, label: "Email", href: "mailto:support@globalpass.com", desc: "support@globalpass.com" },
 ];
 

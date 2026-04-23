@@ -198,8 +198,8 @@ function PaymentForm() {
       <div className="rounded-lg border border-zinc-200 p-4 text-center text-sm dark:border-zinc-800">
         <p className="text-zinc-500">Need help?</p>
         <div className="mt-2 flex flex-wrap justify-center gap-4">
-          <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><MessageCircle size={14} /> WhatsApp</a>
-          <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Send size={14} /> Telegram</a>
+          <a href="https://wa.me/34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><MessageCircle size={14} /> WhatsApp</a>
+          <a href="https://t.me/+34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Send size={14} /> Telegram</a>
           <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Mail size={14} /> Email</a>
         </div>
       </div>

@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react";
 import { RateCardSkeleton, Skeleton } from "@/components/Skeleton";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "SAR"] as const;
+const CURRENCIES = ["EUR", "USD", "GBP", "SAR"] as const;
 const FLAGS: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", SAR: "🇸🇦" };
 
 export default function RateCalculatorPage() {
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("EUR");
   const [amount, setAmount] = useState("");
   const [rates, setRates] = useState<Record<string, number>>({});
   const [dailyChange, setDailyChange] = useState(0);
