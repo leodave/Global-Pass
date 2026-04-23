@@ -1,0 +1,105 @@
+"use client";
+
+import { useState, useEffect } from "react";
+
+const CURRENCIES = ["USD", "EUR", "GBP", "SAR"] as const;
+const FLAGS: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", SAR: "🇸🇦" };
+
+export default function RateCalculatorPage() {
+  const [currency, setCurrency] = useState("USD");
+  const [amount, setAmount] = useState("");
+  const [rates, setRates] = useState<Record<string, number>>({});
+  const [dailyChange, setDailyChange] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/rates")
+      .then((res) => res.json())
+      .then((data) => {
+        setRates(data.allLastprice || {});
+        setDailyChange(data.dailyPercentage || 0);
+        setLoading(false);
+      })
+      .catch(() => { setError("Failed to load rates."); setLoading(false); });
+  }, []);
+
+  const rate = rates[currency] || 0;
+  const result = amount && rate ? (parseFloat(amount) * rate).toFixed(2) : "";
+
+  return (
+    <div className="mx-auto max-w-lg space-y-6 py-8">
+      <div className="text-center">
+        <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+          Live Rates
+        </p>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Rate Calculator</h1>
+        <p className="mt-2 text-sm text-zinc-500">Real-time parallel market rates</p>
+      </div>
+
+      {loading ? (
+        <div className="py-12 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading rates" />
+          <p className="mt-3 text-sm text-zinc-500">Fetching live rates...</p>
+        </div>
+      ) : error ? (
+        <div className="rounded-xl border border-red-200 p-6 text-center dark:border-red-800">
+          <p className="text-sm text-red-600">⚠️ {error}</p>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {CURRENCIES.map((c) => (
+              <button key={c} onClick={() => setCurrency(c)}
+                className={`rounded-xl border p-3 text-center transition ${currency === c
+                  ? "border-emerald-500 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/30"
+                  : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"}`}>
+                <p className="text-lg">{FLAGS[c]}</p>
+                <p className="text-xs font-semibold text-zinc-500">{c}</p>
+                <p className="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                  {rates[c]?.toFixed(2) || "—"}
+                </p>
+              </button>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${dailyChange >= 0
+              ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+              : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"}`}>
+              USD {dailyChange >= 0 ? "▲" : "▼"} {Math.abs(dailyChange).toFixed(2)}% today
+            </span>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">{FLAGS[currency]}</span>
+              <p className="text-sm font-medium">{currency} → 🇪🇹 ETB</p>
+              <p className="ml-auto text-xs text-zinc-400">1 {currency} = {rate.toFixed(2)} ETB</p>
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="amount" className="text-xs font-medium text-zinc-500">Amount in {currency}</label>
+              <input id="amount" type="number" min="0" step="any" placeholder="e.g. 100"
+                value={amount} onChange={(e) => setAmount(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-zinc-300 px-4 py-3 text-lg focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800" />
+            </div>
+
+            {result && (
+              <div className="mt-4 rounded-xl bg-emerald-50 p-4 dark:bg-emerald-950/30">
+                <p className="text-xs text-zinc-500">You get approximately</p>
+                <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                  {parseFloat(result).toLocaleString()} ETB
+                </p>
+              </div>
+            )}
+          </div>
+
+          <p className="text-center text-xs text-zinc-400">
+            Data from <a href="https://ethioblackmarket.com" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">EthioBlackMarket.com</a> · Rates update in real-time
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-import { ApiResponse, User, Product, SignupRequest, LoginRequest } from "./types";
+import { ApiResponse, User, Product, Payment, SignupRequest, LoginRequest } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const REQUEST_TIMEOUT = 15_000;
@@ -68,5 +68,47 @@ export const api = {
       request<User>(`/api/users/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data) }),
     changePassword: (id: number, data: { currentPassword: string; newPassword: string }) =>
       request<void>(`/api/users/${encodeURIComponent(id)}/password`, { method: "PUT", body: JSON.stringify(data) }),
+  },
+  payments: {
+    upload: async (file: File, productId: string, userId: number, note?: string): Promise<ApiResponse<Payment>> => {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("productId", productId);
+      formData.append("userId", String(userId));
+      if (note) formData.append("note", note);
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30_000);
+      try {
+        const res = await fetch(`${BASE_URL}/api/payments`, {
+          method: "POST",
+          credentials: "include",
+          signal: controller.signal,
+          body: formData,
+        });
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({ message: "Upload failed" }));
+          throw new ApiError(error.message || `HTTP ${res.status}`, res.status);
+        }
+        return res.json();
+      } catch (err) {
+        if (err instanceof ApiError) throw err;
+        if (err instanceof DOMException && err.name === "AbortError") {
+          throw new ApiError("Upload timed out. Please try again.", 408);
+        }
+        throw new ApiError("Network error. Please check your connection.", 0);
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+    getMy: (userId: number) =>
+      request<Payment[]>(`/api/payments/my/${encodeURIComponent(userId)}`),
+    getAll: () => request<Payment[]>("/api/payments"),
+    updateStatus: (id: string, status: string, adminNote?: string) =>
+      request<Payment>(`/api/payments/${encodeURIComponent(id)}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status, adminNote }),
+      }),
+    getFileUrl: (id: string) => `${BASE_URL}/api/payments/${encodeURIComponent(id)}/file`,
   },
 };

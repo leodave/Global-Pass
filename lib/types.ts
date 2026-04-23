@@ -34,6 +34,22 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface Payment {
+  id: string;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  productId: string;
+  productName: string;
+  originalFileName: string;
+  contentType: string;
+  fileSize: number;
+  note: string;
+  status: "PENDING" | "VERIFIED" | "REJECTED";
+  adminNote: string;
+  createdAt: string;
+}
+
 // Validation helpers
 export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

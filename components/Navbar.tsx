@@ -6,11 +6,16 @@ import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect, useRef } from "react";
 import Logo from "@/components/Logo";
 
-const navLinks = [
+const publicLinks = [
   { href: "/home", label: "Home", icon: "🏠" },
   { href: "/booking", label: "Services", icon: "📋" },
+  { href: "/rate-calculator", label: "Rates", icon: "💱" },
   { href: "/support", label: "Help", icon: "❓" },
   { href: "/contact", label: "Contact", icon: "📞" },
+];
+
+const authLinks = [
+  { href: "/booking", label: "Services", icon: "📋" },
 ];
 
 export default function Navbar() {
@@ -62,7 +67,7 @@ export default function Navbar() {
 
         {/* Desktop */}
         <div className="hidden items-center gap-5 text-sm md:flex">
-          {navLinks.map((link) => (
+          {(user ? authLinks : publicLinks).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -74,6 +79,15 @@ export default function Navbar() {
           ))}
           {user ? (
             <div className="flex items-center gap-3">
+              {user.role === "ADMIN" && (
+                <Link
+                  href="/admin/payments"
+                  className={`flex items-center gap-1.5 py-2 transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${pathname.startsWith("/admin") ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}`}
+                  aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+                >
+                  <span aria-hidden="true">🛡️</span> Admin
+                </Link>
+              )}
               <Link
                 href="/profile"
                 className={`flex items-center gap-1.5 py-2 transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${pathname === "/profile" ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}`}
@@ -115,7 +129,7 @@ export default function Navbar() {
         role="menu"
       >
         <div className="flex flex-col gap-1 border-t border-zinc-200 px-4 py-3 dark:border-zinc-800">
-          {navLinks.map((link) => (
+          {(user ? authLinks : publicLinks).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -128,6 +142,11 @@ export default function Navbar() {
           ))}
           {user ? (
             <>
+              {user.role === "ADMIN" && (
+                <Link href="/admin/payments" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
+                  <span aria-hidden="true">🛡️</span> Admin
+                </Link>
+              )}
               <Link href="/profile" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
                 <span aria-hidden="true">👤</span> My Account
               </Link>

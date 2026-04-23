@@ -29,7 +29,7 @@ export default function SignupPage() {
     try {
       const res = await api.auth.signup({ name, email: form.email.trim(), password: form.password });
       setUser(res.data);
-      router.push("/home");
+      router.push("/booking");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Signup failed. Please try again or contact support.");
     } finally {

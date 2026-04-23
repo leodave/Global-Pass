@@ -8,8 +8,22 @@ import { Product } from "@/lib/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 
-const ACCEPTED_TYPES = "image/png,image/jpeg,image/jpg,image/webp,application/pdf";
+const ACCEPTED_TYPES = "image/png,image/jpeg,image/webp,application/pdf,.doc,.docx,.xls,.xlsx";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+const FILE_ICONS: Record<string, string> = {
+  "image/": "🖼️",
+  "application/pdf": "📄",
+  "application/msword": "📝",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "📝",
+  "application/vnd.ms-excel": "📊",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "📊",
+};
+
+function getFileIcon(contentType: string) {
+  if (contentType.startsWith("image/")) return FILE_ICONS["image/"];
+  return FILE_ICONS[contentType] || "📎";
+}
 
 function PaymentForm() {
   const searchParams = useSearchParams();
@@ -56,12 +70,11 @@ function PaymentForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) { setError("Please upload your payment proof before submitting."); return; }
+    if (!file || !productId || !user) { setError("Please upload your payment proof before submitting."); return; }
     setSubmitting(true);
     setError("");
     try {
-      // TODO: Replace with real API call
-      await new Promise((r) => setTimeout(r, 1500));
+      await api.payments.upload(file, productId, user.id, note || undefined);
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
@@ -95,7 +108,6 @@ function PaymentForm() {
     <div className="relative mx-auto max-w-lg space-y-5 sm:space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-rose-100 via-pink-50 to-red-100 dark:from-rose-950/30 dark:via-black dark:to-red-950/30" />
 
-      {/* Steps - scrollable on mobile */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-zinc-400 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Payment progress">
         <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 1: Review ✓</span>
         <span aria-hidden="true" className="shrink-0">→</span>
@@ -106,7 +118,7 @@ function PaymentForm() {
 
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">📤 Upload Payment Proof</h1>
-        <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, or PDF of your payment receipt.</p>
+        <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, PDF, or document of your payment receipt.</p>
       </div>
 
       {product && (
@@ -126,7 +138,7 @@ function PaymentForm() {
 
         <div>
           <label className="mb-1 block text-sm font-medium">Payment Proof (required)</label>
-          <p className="mb-3 text-xs text-zinc-400">Max 10 MB. PNG, JPG, WEBP, or PDF.</p>
+          <p className="mb-3 text-xs text-zinc-400">Max 10 MB. PNG, JPG, WEBP, PDF, DOC, DOCX, XLS, or XLSX.</p>
 
           {!file ? (
             <label htmlFor="payment-file"
@@ -134,13 +146,19 @@ function PaymentForm() {
               <span className="text-3xl sm:text-4xl" aria-hidden="true">📎</span>
               <div>
                 <p className="font-medium text-emerald-600">Tap to choose a file</p>
-                <p className="mt-1 text-xs text-zinc-400">PNG, JPG, WEBP, or PDF — up to 10 MB</p>
+                <p className="mt-1 text-xs text-zinc-400">Images, PDF, Word, or Excel — up to 10 MB</p>
               </div>
               <input ref={fileInputRef} id="payment-file" type="file" accept={ACCEPTED_TYPES} onChange={handleFileChange} className="hidden" />
             </label>
           ) : (
             <div className="rounded-xl border border-zinc-200 p-3 sm:p-4 dark:border-zinc-800">
-              {preview && <img src={preview} alt="Payment proof preview" className="mb-3 max-h-40 w-full rounded-lg object-contain sm:max-h-48" />}
+              {preview ? (
+                <img src={preview} alt="Payment proof preview" className="mb-3 max-h-40 w-full rounded-lg object-contain sm:max-h-48" />
+              ) : (
+                <div className="mb-3 flex items-center justify-center rounded-lg bg-zinc-50 p-6 text-4xl dark:bg-zinc-800">
+                  {getFileIcon(file.type)}
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{file.name}</p>
@@ -168,7 +186,7 @@ function PaymentForm() {
 
         <button disabled={submitting || !file}
           className="w-full rounded-lg bg-emerald-600 py-3.5 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50">
-          {submitting ? "Submitting — please wait..." : "Submit Payment Proof"}
+          {submitting ? "Uploading — please wait..." : "Submit Payment Proof"}
         </button>
       </form>
 
