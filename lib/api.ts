@@ -41,15 +41,7 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiR
   }
 }
 
-function setSessionCookie(user: User | null) {
-  if (user) {
-    document.cookie = `gp_session=${user.id}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-  } else {
-    document.cookie = "gp_session=; path=/; max-age=0";
-  }
-}
-
-export { ApiError, setSessionCookie };
+export { ApiError };
 
 export const api = {
   auth: {
@@ -66,7 +58,7 @@ export const api = {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
     update: (id: number, data: { name: string; email: string }) =>
       request<User>(`/api/users/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data) }),
-    changePassword: (id: number, data: { currentPassword: string; newPassword: string }) =>
+    changePassword: (id: number, data: { oldPassword: string; newPassword: string }) =>
       request<void>(`/api/users/${encodeURIComponent(id)}/password`, { method: "PUT", body: JSON.stringify(data) }),
   },
   payments: {
@@ -110,5 +102,9 @@ export const api = {
         body: JSON.stringify({ status, adminNote }),
       }),
     getFileUrl: (id: string) => `${BASE_URL}/api/payments/${encodeURIComponent(id)}/file`,
+  },
+  contact: {
+    submit: (data: { email: string; message: string; website?: string }) =>
+      request<void>("/api/contact", { method: "POST", body: JSON.stringify(data) }),
   },
 };

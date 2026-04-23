@@ -1,20 +1,28 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { Home, LayoutGrid, HelpCircle, Phone, User, MessageCircle, Send, Mail } from "lucide-react";
 
-const footerLinks = [
-  { href: "/home", label: "Home", icon: "🏠" },
-  { href: "/booking", label: "Services", icon: "📋" },
-  { href: "/support", label: "Help", icon: "❓" },
-  { href: "/contact", label: "Contact", icon: "📞" },
+const publicLinks = [
+  { href: "/home", label: "Home", icon: <Home size={14} /> },
+  { href: "/booking", label: "Services", icon: <LayoutGrid size={14} /> },
+  { href: "/support", label: "Help", icon: <HelpCircle size={14} /> },
+  { href: "/contact", label: "Contact", icon: <Phone size={14} /> },
+];
+
+const authLinks = [
+  { href: "/booking", label: "Services", icon: <LayoutGrid size={14} /> },
+  { href: "/profile", label: "My Account", icon: <User size={14} /> },
 ];
 
 const socialLinks = [
-  { href: "https://wa.me/251900000000", label: "WhatsApp", icon: "💬" },
-  { href: "https://t.me/globalpass", label: "Telegram", icon: "✈️" },
-  { href: "mailto:support@globalpass.com", label: "Email", icon: "📧" },
+  { href: "https://wa.me/251900000000", label: "WhatsApp", icon: <MessageCircle size={14} /> },
+  { href: "https://t.me/globalpass", label: "Telegram", icon: <Send size={14} /> },
+  { href: "mailto:support@globalpass.com", label: "Email", icon: <Mail size={14} /> },
 ];
 
-export default function Footer() {
+export default function Footer({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
+  const links = isLoggedIn ? authLinks : publicLinks;
+
   return (
     <footer className="border-t border-zinc-200 dark:border-zinc-800" role="contentinfo">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
@@ -25,24 +33,18 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-zinc-500 sm:justify-start">
-            {footerLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="py-1 hover:text-emerald-600 dark:hover:text-emerald-400">
-                <span aria-hidden="true">{link.icon}</span> {link.label}
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className="flex items-center gap-1.5 py-1 hover:text-emerald-600 dark:hover:text-emerald-400">
+                {link.icon} {link.label}
               </Link>
             ))}
           </nav>
 
           <div className="flex justify-center gap-5 sm:justify-end" aria-label="Social links">
             {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600"
-                aria-label={link.label}
-              >
-                <span aria-hidden="true">{link.icon}</span>
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-emerald-600" aria-label={link.label}>
+                {link.icon}
                 <span className="hidden sm:inline">{link.label}</span>
               </a>
             ))}

@@ -1,13 +1,18 @@
+"use client";
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { useAuth } from "@/lib/auth-context";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+
   return (
     <>
       <Navbar />
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
-      <Footer />
+      <Footer isLoggedIn={!!user} />
       <FloatingWhatsApp />
     </>
   );

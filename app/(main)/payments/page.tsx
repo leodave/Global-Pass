@@ -7,22 +7,24 @@ import { useAuth } from "@/lib/auth-context";
 import { Product } from "@/lib/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
+import { useToast } from "@/components/Toast";
+import { Upload, Paperclip, Image, FileText, FileSpreadsheet, File, X as XIcon, Lock, MessageCircle, Send, Mail } from "lucide-react";
 
 const ACCEPTED_TYPES = "image/png,image/jpeg,image/webp,application/pdf,.doc,.docx,.xls,.xlsx";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-const FILE_ICONS: Record<string, string> = {
-  "image/": "🖼️",
-  "application/pdf": "📄",
-  "application/msword": "📝",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "📝",
-  "application/vnd.ms-excel": "📊",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "📊",
+const FILE_ICONS: Record<string, React.ReactNode> = {
+  "image/": <Image size={32} className="text-zinc-400" />,
+  "application/pdf": <FileText size={32} className="text-zinc-400" />,
+  "application/msword": <File size={32} className="text-zinc-400" />,
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": <File size={32} className="text-zinc-400" />,
+  "application/vnd.ms-excel": <FileSpreadsheet size={32} className="text-zinc-400" />,
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": <FileSpreadsheet size={32} className="text-zinc-400" />,
 };
 
 function getFileIcon(contentType: string) {
   if (contentType.startsWith("image/")) return FILE_ICONS["image/"];
-  return FILE_ICONS[contentType] || "📎";
+  return FILE_ICONS[contentType] || <Paperclip size={32} className="text-zinc-400" />;
 }
 
 function PaymentForm() {
@@ -38,6 +40,8 @@ function PaymentForm() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+
+  const { toast } = useToast();
 
   useEffect(() => {
     if (productId) {
@@ -75,6 +79,7 @@ function PaymentForm() {
     setError("");
     try {
       await api.payments.upload(file, productId, user.id, note || undefined);
+      toast("Payment proof submitted!", "success");
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
@@ -117,7 +122,7 @@ function PaymentForm() {
       </div>
 
       <div>
-        <h1 className="text-xl font-bold sm:text-2xl">📤 Upload Payment Proof</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Upload Payment Proof</h1>
         <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, PDF, or document of your payment receipt.</p>
       </div>
 
@@ -143,7 +148,7 @@ function PaymentForm() {
           {!file ? (
             <label htmlFor="payment-file"
               className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 p-6 text-center transition hover:border-emerald-400 hover:bg-emerald-50/50 active:bg-emerald-50 sm:p-8 dark:border-zinc-700 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/10">
-              <span className="text-3xl sm:text-4xl" aria-hidden="true">📎</span>
+              <Paperclip size={32} className="text-emerald-600" />
               <div>
                 <p className="font-medium text-emerald-600">Tap to choose a file</p>
                 <p className="mt-1 text-xs text-zinc-400">Images, PDF, Word, or Excel — up to 10 MB</p>
@@ -180,8 +185,8 @@ function PaymentForm() {
             className="w-full rounded-lg border border-zinc-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 sm:py-2.5 dark:border-zinc-700 dark:bg-zinc-900" />
         </div>
 
-        <div className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500 dark:bg-zinc-900">
-          🔒 Your files are securely uploaded. We&apos;ll review within 24 hours.
+        <div className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500 dark:bg-zinc-900 flex items-center gap-2">
+          <Lock size={14} /> Your files are securely uploaded. We&apos;ll review within 24 hours.
         </div>
 
         <button disabled={submitting || !file}
@@ -193,9 +198,9 @@ function PaymentForm() {
       <div className="rounded-lg border border-zinc-200 p-4 text-center text-sm dark:border-zinc-800">
         <p className="text-zinc-500">Need help?</p>
         <div className="mt-2 flex flex-wrap justify-center gap-4">
-          <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="py-1 text-emerald-600 hover:underline">💬 WhatsApp</a>
-          <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="py-1 text-emerald-600 hover:underline">✈️ Telegram</a>
-          <a href="mailto:support@globalpass.com" className="py-1 text-emerald-600 hover:underline">📧 Email</a>
+          <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><MessageCircle size={14} /> WhatsApp</a>
+          <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Send size={14} /> Telegram</a>
+          <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Mail size={14} /> Email</a>
         </div>
       </div>
     </div>

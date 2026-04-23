@@ -2,84 +2,50 @@
 
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
+import { GraduationCap, CreditCard, Heart, Building2, Ship, Home as HomeIcon, Flag, ArrowLeftRight, Lock, Zap, Handshake, MessageCircle, Globe, Send, Mail, Check } from "lucide-react";
+import { ReactNode } from "react";
 
-const services = [
+const services: { icon: ReactNode; title: string; items: string[] }[] = [
   {
-    icon: "🎓",
+    icon: <GraduationCap size={28} />,
     title: "Study Abroad Payments",
-    items: [
-      "Tuition fee payments",
-      "University deposit payments",
-      "Application fee payments",
-      "Exam registrations (IELTS, TOEFL, GRE)",
-      "Student housing reservation payments",
-    ],
+    items: ["Tuition fee payments", "University deposit payments", "Application fee payments", "Exam registrations (IELTS, TOEFL, GRE)", "Student housing reservation payments"],
   },
   {
-    icon: "💳",
+    icon: <CreditCard size={28} />,
     title: "Digital Subscription Payments",
-    items: [
-      "Netflix / Spotify",
-      "Adobe / Microsoft / Canva",
-      "AI tools subscriptions",
-      "App Store / Google Play",
-      "Domains & hosting renewals",
-      "Online course subscriptions",
-    ],
+    items: ["Netflix / Spotify", "Adobe / Microsoft / Canva", "AI tools subscriptions", "App Store / Google Play", "Domains & hosting renewals", "Online course subscriptions"],
   },
   {
-    icon: "🏥",
+    icon: <Heart size={28} />,
     title: "Medical Payments",
-    items: [
-      "Hospital deposits abroad",
-      "Treatment payments",
-      "Health insurance fees",
-      "Online doctor consultations",
-      "Medicine import payments",
-    ],
+    items: ["Hospital deposits abroad", "Treatment payments", "Health insurance fees", "Online doctor consultations", "Medicine import payments"],
   },
   {
-    icon: "🏢",
+    icon: <Building2 size={28} />,
     title: "Business Payments",
-    items: [
-      "Supplier payments",
-      "Inventory purchases",
-      "Machinery & equipment imports",
-      "Consultant fees",
-      "Franchise & SaaS tool payments",
-    ],
+    items: ["Supplier payments", "Inventory purchases", "Machinery & equipment imports", "Consultant fees", "Franchise & SaaS tool payments"],
   },
   {
-    icon: "🚢",
+    icon: <Ship size={28} />,
     title: "Import & Trade Services",
-    items: [
-      "Shipping payments",
-      "Freight forwarding fees",
-      "Customs agent fees",
-      "Warehousing in Europe",
-      "Product sample purchases",
-    ],
+    items: ["Shipping payments", "Freight forwarding fees", "Customs agent fees", "Warehousing in Europe", "Product sample purchases"],
   },
   {
-    icon: "🏠",
+    icon: <HomeIcon size={28} />,
     title: "Relocation & Setup Payments",
-    items: [
-      "Accommodation booking deposits",
-      "Temporary housing reservations",
-      "Transport card setup fees",
-      "SIM / onboarding service payments",
-    ],
+    items: ["Accommodation booking deposits", "Temporary housing reservations", "Transport card setup fees", "SIM / onboarding service payments"],
   },
 ];
 
-const whyUs = [
-  { icon: "🇪🇹", text: "Built for Ethiopian users" },
-  { icon: "💱", text: "Solves foreign currency payment barriers" },
-  { icon: "🔒", text: "Secure payment process" },
-  { icon: "⚡", text: "Fast delivery" },
-  { icon: "🤝", text: "Trusted support team" },
-  { icon: "💬", text: "Transparent communication" },
-  { icon: "🌍", text: "Reliable international network" },
+const whyUs: { icon: ReactNode; text: string }[] = [
+  { icon: <Flag size={20} />, text: "Built for Ethiopian users" },
+  { icon: <ArrowLeftRight size={20} />, text: "Solves foreign currency payment barriers" },
+  { icon: <Lock size={20} />, text: "Secure payment process" },
+  { icon: <Zap size={20} />, text: "Fast delivery" },
+  { icon: <Handshake size={20} />, text: "Trusted support team" },
+  { icon: <MessageCircle size={20} />, text: "Transparent communication" },
+  { icon: <Globe size={20} />, text: "Reliable international network" },
 ];
 
 export default function HomePage() {
@@ -95,51 +61,39 @@ export default function HomePage() {
         <div className="mx-auto max-w-3xl space-y-5 px-4 sm:space-y-6">
           {user && (
             <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-              Welcome back, {user.name} 👋
+              Welcome back, {user.name}
             </p>
           )}
           <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Your Trusted Gateway for{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">
-              Global Payments
-            </span>
+            <span className="text-emerald-600 dark:text-emerald-400">Global Payments</span>
           </h1>
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Many important global services require foreign currency payments that
             are difficult to access locally. We help Ethiopian students, families,
-            professionals, and businesses complete these payments smoothly and
-            safely.
+            professionals, and businesses complete these payments smoothly and safely.
           </p>
           <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">
             {!user ? (
               <>
-                <Link
-                  href="/signup"
-                  className="w-full rounded-full bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-[0.98] sm:w-auto"
-                >
+                <Link href="/signup" className="w-full rounded-full bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-[0.98] sm:w-auto">
                   Create Account
                 </Link>
-                <Link
-                  href="/login"
-                  className="w-full rounded-full border border-zinc-300 px-7 py-3.5 text-sm font-semibold transition hover:bg-zinc-50 active:scale-[0.98] sm:w-auto dark:border-zinc-700 dark:hover:bg-zinc-900"
-                >
+                <Link href="/login" className="w-full rounded-full border border-zinc-300 px-7 py-3.5 text-sm font-semibold transition hover:bg-zinc-50 active:scale-[0.98] sm:w-auto dark:border-zinc-700 dark:hover:bg-zinc-900">
                   Log In
                 </Link>
               </>
             ) : (
-              <Link
-                href="/booking"
-                className="w-full rounded-full bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-[0.98] sm:w-auto"
-              >
+              <Link href="/booking" className="w-full rounded-full bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-[0.98] sm:w-auto">
                 Browse Services
               </Link>
             )}
           </div>
 
           <div className="flex flex-wrap justify-center gap-4 pt-4 text-sm text-zinc-500">
-            <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="py-1 hover:text-emerald-600">💬 WhatsApp</a>
-            <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="py-1 hover:text-emerald-600">✈️ Telegram</a>
-            <a href="mailto:support@globalpass.com" className="py-1 hover:text-emerald-600">📧 Email</a>
+            <a href="https://wa.me/251900000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><MessageCircle size={14} /> WhatsApp</a>
+            <a href="https://t.me/globalpass" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Send size={14} /> Telegram</a>
+            <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Mail size={14} /> Email</a>
           </div>
         </div>
       </section>
@@ -147,31 +101,22 @@ export default function HomePage() {
       {/* Core Services */}
       <section className="space-y-8 sm:space-y-10">
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">
-            What We Offer
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">What We Offer</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Core Services</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-500 sm:text-base">
-            We bridge Africa and Europe by making global opportunities easier,
-            safer, and more accessible.
+            We bridge Africa and Europe by making global opportunities easier, safer, and more accessible.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {services.map((s) => (
-            <div
-              key={s.title}
-              className="group rounded-2xl border border-zinc-200 p-5 transition hover:border-emerald-300 hover:shadow-md sm:p-6 dark:border-zinc-800 dark:hover:border-emerald-800"
-            >
-              <div className="text-2xl sm:text-3xl">{s.icon}</div>
+            <div key={s.title} className="group rounded-2xl border border-zinc-200 p-5 transition hover:border-emerald-300 hover:shadow-md sm:p-6 dark:border-zinc-800 dark:hover:border-emerald-800">
+              <div className="text-emerald-600 dark:text-emerald-400">{s.icon}</div>
               <h3 className="mt-2 text-base font-semibold sm:mt-3 sm:text-lg">{s.title}</h3>
               <ul className="mt-2 space-y-1 sm:mt-3 sm:space-y-1.5">
                 {s.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400"
-                  >
-                    <span className="mt-0.5 text-emerald-500">✓</span>
+                  <li key={item} className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    <Check size={14} className="mt-0.5 shrink-0 text-emerald-500" />
                     {item}
                   </li>
                 ))}
@@ -184,18 +129,13 @@ export default function HomePage() {
       {/* Why Choose Us */}
       <section className="rounded-2xl bg-zinc-50 px-4 py-10 sm:rounded-3xl sm:px-6 sm:py-16 dark:bg-zinc-900/50">
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">
-            Why Global Pass
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Why Global Pass</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Why Choose Us</h2>
         </div>
         <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {whyUs.map((w) => (
-            <div
-              key={w.text}
-              className="flex items-center gap-3 rounded-xl bg-white p-3.5 shadow-sm sm:p-4 dark:bg-zinc-800"
-            >
-              <span className="text-xl sm:text-2xl">{w.icon}</span>
+            <div key={w.text} className="flex items-center gap-3 rounded-xl bg-white p-3.5 shadow-sm sm:p-4 dark:bg-zinc-800">
+              <span className="text-emerald-600 dark:text-emerald-400">{w.icon}</span>
               <span className="text-sm font-medium">{w.text}</span>
             </div>
           ))}
@@ -204,12 +144,8 @@ export default function HomePage() {
 
       {/* Mission */}
       <section className="mx-auto max-w-2xl px-2 text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">
-          Our Mission
-        </p>
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-          Bridging Africa & Europe
-        </h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Our Mission</p>
+        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Bridging Africa & Europe</h2>
         <p className="mt-3 text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
           To bridge Africa and Europe by making global opportunities easier,
           safer, and more accessible — through reliable guidance, transparent
@@ -221,37 +157,24 @@ export default function HomePage() {
       <section className="rounded-2xl bg-emerald-600 px-4 py-10 text-center text-white sm:rounded-3xl sm:px-6 sm:py-16 dark:bg-emerald-700">
         <h2 className="text-2xl font-bold sm:text-3xl">Ready to Get Started?</h2>
         <p className="mx-auto mt-3 max-w-lg text-sm text-emerald-100 sm:text-base">
-          Join thousands of Ethiopians who trust Global Pass for their
-          international payment needs.
+          Join thousands of Ethiopians who trust Global Pass for their international payment needs.
         </p>
         <div className="mt-6 flex flex-col items-center gap-3 sm:mt-8 sm:flex-row sm:justify-center">
           {!user ? (
             <>
-              <Link
-                href="/signup"
-                className="w-full rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.98] sm:w-auto"
-              >
+              <Link href="/signup" className="w-full rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.98] sm:w-auto">
                 Create Free Account
               </Link>
-              <Link
-                href="/login"
-                className="w-full rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10 active:scale-[0.98] sm:w-auto"
-              >
+              <Link href="/login" className="w-full rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10 active:scale-[0.98] sm:w-auto">
                 Log In
               </Link>
             </>
           ) : (
             <>
-              <Link
-                href="/booking"
-                className="w-full rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.98] sm:w-auto"
-              >
+              <Link href="/booking" className="w-full rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 active:scale-[0.98] sm:w-auto">
                 Browse Services
               </Link>
-              <Link
-                href="/contact"
-                className="w-full rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10 active:scale-[0.98] sm:w-auto"
-              >
+              <Link href="/contact" className="w-full rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10 active:scale-[0.98] sm:w-auto">
                 Contact Us
               </Link>
             </>

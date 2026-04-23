@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob:",
               "font-src 'self'",
-              "connect-src 'self' " + (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"),
+              "connect-src 'self' https://ethioblackmarket.com " + (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"),
               "frame-ancestors 'none'",
             ].join("; "),
           },

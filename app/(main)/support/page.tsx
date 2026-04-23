@@ -34,7 +34,7 @@ export default function SupportPage() {
     <div className="relative mx-auto max-w-2xl space-y-8 sm:space-y-10">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-yellow-100 via-amber-50 to-lime-100 dark:from-yellow-950/30 dark:via-black dark:to-lime-950/30" />
       <div>
-        <h1 className="text-xl font-bold sm:text-2xl">❓ Help & FAQ</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Help & FAQ</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Find answers to common questions below. Tap a question to see the answer.
         </p>

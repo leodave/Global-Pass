@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import { Product } from "@/lib/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
+import { Skeleton } from "@/components/Skeleton";
+import { AlertTriangle, ArrowLeft, ChevronRight, Info, CheckCircle } from "lucide-react";
 
 function BookingDetailContent() {
   const { id } = useParams<{ id: string }>();
@@ -23,11 +25,11 @@ function BookingDetailContent() {
   if (error) {
     return (
       <div className="py-16 text-center" role="alert">
-        <p className="text-3xl" aria-hidden="true">⚠️</p>
+        <AlertTriangle size={40} className="mx-auto text-zinc-300" />
         <p className="mt-2 font-medium">Failed to load service</p>
         <p className="mt-1 text-sm text-zinc-500">{error}</p>
-        <Link href="/booking" className="mt-3 inline-block text-sm font-medium text-emerald-600 hover:underline">
-          ← Back to all services
+        <Link href="/booking" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-600 hover:underline">
+          <ArrowLeft size={14} /> Back to all services
         </Link>
       </div>
     );
@@ -35,9 +37,15 @@ function BookingDetailContent() {
 
   if (!product) {
     return (
-      <div className="py-16 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading" />
-        <p className="mt-3 text-sm text-zinc-500">Loading service details...</p>
+      <div className="mx-auto max-w-2xl space-y-5">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-48 rounded-full" />
+        <Skeleton className="h-8 w-3/4" />
+        <Skeleton className="h-5 w-full" />
+        <div className="rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="mt-2 h-8 w-32" />
+        </div>
       </div>
     );
   }
@@ -46,18 +54,17 @@ function BookingDetailContent() {
     <div className="relative mx-auto max-w-2xl space-y-5 sm:space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-cyan-100 via-teal-50 to-emerald-100 dark:from-cyan-950/30 dark:via-black dark:to-emerald-950/30" />
       <Link href="/booking" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
-        ← Back to all services
+        <ArrowLeft size={14} /> Back to all services
       </Link>
 
-      {/* Steps - scrollable on mobile */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs text-zinc-400 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Booking progress">
         <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1.5 font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
           Step 1: Review
         </span>
-        <span aria-hidden="true" className="shrink-0">→</span>
+        <ChevronRight size={14} className="shrink-0" />
         <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 2: Payment</span>
-        <span aria-hidden="true" className="shrink-0">→</span>
-        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done ✅</span>
+        <ChevronRight size={14} className="shrink-0" />
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done <CheckCircle size={12} /></span>
       </div>
 
       <h1 className="text-2xl font-bold sm:text-3xl">{product.name}</h1>
@@ -77,8 +84,8 @@ function BookingDetailContent() {
           </Link>
         </div>
         {product.otherDetails && (
-          <p className="mt-4 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-500 dark:bg-zinc-900">
-            ℹ️ {product.otherDetails}
+          <p className="mt-4 flex items-center gap-2 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-500 dark:bg-zinc-900">
+            <Info size={14} className="shrink-0" /> {product.otherDetails}
           </p>
         )}
       </div>

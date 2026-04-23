@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { User } from "./types";
-import { setSessionCookie } from "./api";
 
 interface AuthContextType {
   user: User | null;
@@ -14,6 +13,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = "gp_user";
+const SESSION_KEY = "gp_session_at";
+const SESSION_MAX_AGE = 24 * 60 * 60 * 1000; // 24 hours
 
 function safeParseUser(raw: string | null): User | null {
   if (!raw) return null;
@@ -35,20 +36,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = safeParseUser(localStorage.getItem(STORAGE_KEY));
-    if (stored) {
-      setUserState(stored);
-      setSessionCookie(stored);
+    const sessionAt = localStorage.getItem(SESSION_KEY);
+    if (stored && sessionAt) {
+      const elapsed = Date.now() - parseInt(sessionAt, 10);
+      if (elapsed > SESSION_MAX_AGE) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SESSION_KEY);
+      } else {
+        setUserState(stored);
+      }
     }
     setIsLoading(false);
   }, []);
 
   const setUser = useCallback((newUser: User | null) => {
     setUserState(newUser);
-    setSessionCookie(newUser);
     if (newUser) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+      localStorage.setItem(SESSION_KEY, String(Date.now()));
     } else {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SESSION_KEY);
     }
   }, []);
 

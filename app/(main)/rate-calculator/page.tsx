@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { RateCardSkeleton, Skeleton } from "@/components/Skeleton";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "SAR"] as const;
 const FLAGS: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", SAR: "🇸🇦" };
@@ -12,16 +13,27 @@ export default function RateCalculatorPage() {
   const [dailyChange, setDailyChange] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  useEffect(() => {
+  const fetchRates = () => {
     fetch("/api/rates")
       .then((res) => res.json())
       .then((data) => {
-        setRates(data.allLastprice || {});
-        setDailyChange(data.dailyPercentage || 0);
+        if (data.allLastprice) {
+          setRates(data.allLastprice);
+          setDailyChange(data.dailyPercentage || 0);
+          setLastUpdated(new Date());
+          setError("");
+        }
         setLoading(false);
       })
       .catch(() => { setError("Failed to load rates."); setLoading(false); });
+  };
+
+  useEffect(() => {
+    fetchRates();
+    const interval = setInterval(fetchRates, 60_000);
+    return () => clearInterval(interval);
   }, []);
 
   const rate = rates[currency] || 0;
@@ -38,10 +50,17 @@ export default function RateCalculatorPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading rates" />
-          <p className="mt-3 text-sm text-zinc-500">Fetching live rates...</p>
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => <RateCardSkeleton key={i} />)}
+          </div>
+          <Skeleton className="mx-auto h-6 w-40 rounded-full" />
+          <div className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="mt-4 h-4 w-20" />
+            <Skeleton className="mt-2 h-12 w-full rounded-lg" />
+          </div>
+        </>
       ) : error ? (
         <div className="rounded-xl border border-red-200 p-6 text-center dark:border-red-800">
           <p className="text-sm text-red-600">⚠️ {error}</p>
@@ -96,7 +115,8 @@ export default function RateCalculatorPage() {
           </div>
 
           <p className="text-center text-xs text-zinc-400">
-            Data from <a href="https://ethioblackmarket.com" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">EthioBlackMarket.com</a> · Rates update in real-time
+            Data from <a href="https://ethioblackmarket.com" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline">EthioBlackMarket.com</a>
+            {lastUpdated && <> · Updated {lastUpdated.toLocaleTimeString()}</>}
           </p>
         </>
       )}

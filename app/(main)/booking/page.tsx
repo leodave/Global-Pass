@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Product } from "@/lib/types";
 import AuthGuard from "@/components/AuthGuard";
+import { ServiceCardSkeleton } from "@/components/Skeleton";
 
 function BookingContent() {
   const { user } = useAuth();
@@ -70,9 +71,8 @@ function BookingContent() {
           </button>
         </div>
       ) : loading ? (
-        <div className="py-16 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading services" />
-          <p className="mt-3 text-sm text-zinc-500">Loading available services...</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => <ServiceCardSkeleton key={i} />)}
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center sm:p-12 dark:border-zinc-700">
