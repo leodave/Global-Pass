@@ -1,6 +1,6 @@
 import { ApiResponse, User, Product, Payment, SignupRequest, LoginRequest } from "./types";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const PROXY = "/api/proxy";
 const REQUEST_TIMEOUT = 15_000;
 
 class ApiError extends Error {
@@ -17,11 +17,36 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiR
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
   try {
-    const res = await fetch(`${BASE_URL}${endpoint}`, {
+    const res = await fetch(`${PROXY}${endpoint}`, {
       headers: { "Content-Type": "application/json" },
-      credentials: "include",
       signal: controller.signal,
       ...options,
+    });
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({ message: "Request failed" }));
+      throw new ApiError(error.message || `HTTP ${res.status}`, res.status);
+    }
+
+    return res.json();
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError("Request timed out. Please try again.", 408);
+    }
+    throw new ApiError("Network error. Please check your connection.", 0);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function requestDirect<T>(endpoint: string): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+
+  try {
+    const res = await fetch(`${PROXY}${endpoint}`, {
+      signal: controller.signal,
     });
 
     if (!res.ok) {
@@ -51,8 +76,8 @@ export const api = {
       request<User>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
   },
   products: {
-    getAll: () => request<Product[]>("/public/api/v1/products"),
-    getById: (id: string) => request<Product>(`/public/api/v1/products/${encodeURIComponent(id)}`),
+    getAll: () => requestDirect<Product[]>("/public/api/v1/products"),
+    getById: (id: string) => requestDirect<Product>(`/public/api/v1/products/${encodeURIComponent(id)}`),
   },
   users: {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
@@ -72,9 +97,8 @@ export const api = {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30_000);
       try {
-        const res = await fetch(`${BASE_URL}/api/payments`, {
+        const res = await fetch(`${PROXY}/api/payments`, {
           method: "POST",
-          credentials: "include",
           signal: controller.signal,
           body: formData,
         });
@@ -101,7 +125,7 @@ export const api = {
         method: "PUT",
         body: JSON.stringify({ status, adminNote }),
       }),
-    getFileUrl: (id: string) => `${BASE_URL}/api/payments/${encodeURIComponent(id)}/file`,
+    getFileUrl: (id: string) => `${PROXY}/api/payments/${encodeURIComponent(id)}/file`,
   },
   contact: {
     submit: (data: { email: string; message: string; website?: string }) =>

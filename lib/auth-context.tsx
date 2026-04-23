@@ -37,13 +37,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = safeParseUser(localStorage.getItem(STORAGE_KEY));
     const sessionAt = localStorage.getItem(SESSION_KEY);
-    if (stored && sessionAt) {
-      const elapsed = Date.now() - parseInt(sessionAt, 10);
-      if (elapsed > SESSION_MAX_AGE) {
+    if (stored) {
+      if (sessionAt && (Date.now() - parseInt(sessionAt, 10)) > SESSION_MAX_AGE) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(SESSION_KEY);
       } else {
         setUserState(stored);
+        if (!sessionAt) localStorage.setItem(SESSION_KEY, String(Date.now()));
       }
     }
     setIsLoading(false);

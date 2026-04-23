@@ -17,7 +17,7 @@ function BookingDetailContent() {
   useEffect(() => {
     if (id) {
       api.products.getById(id)
-        .then((res) => setProduct(res.data))
+        .then((product) => setProduct(product))
         .catch((err) => setError(err instanceof Error ? err.message : "Failed to load service details."));
     }
   }, [id]);

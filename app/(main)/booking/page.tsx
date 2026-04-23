@@ -19,7 +19,7 @@ function BookingContent() {
     setError("");
     setLoading(true);
     api.products.getAll()
-      .then((res) => setProducts(res.data))
+      .then((data) => setProducts(data))
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load services."))
       .finally(() => setLoading(false));
   };

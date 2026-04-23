@@ -17,7 +17,6 @@ export interface Product {
   id: string;
   name: string;
   description: string;
-  pageLink: string;
   amount: number;
   currency: string;
   otherDetails: string;
