@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased bg-white dark:bg-black`}>
-      <body className="min-h-full flex flex-col bg-transparent text-zinc-900 dark:text-zinc-100">
+      <body suppressHydrationWarning className="min-h-full flex flex-col bg-transparent text-zinc-900 dark:text-zinc-100">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-white">
           Skip to main content
         </a>

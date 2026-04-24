@@ -17,7 +17,7 @@ const authLinks = [
 const socialLinks = [
   { href: "https://wa.me/34623294239", label: "WhatsApp", icon: <MessageCircle size={14} /> },
   { href: "https://t.me/+34623294239", label: "Telegram", icon: <Send size={14} /> },
-  { href: "mailto:support@globalpass.com", label: "Email", icon: <Mail size={14} /> },
+  { href: "https://mail.google.com/mail/?fs=1&to=globalpass1252@gmail.com", label: "Email", icon: <Mail size={14} /> },
 ];
 
 export default function Footer({ isLoggedIn = false }: { isLoggedIn?: boolean }) {

@@ -200,7 +200,7 @@ function PaymentForm() {
         <div className="mt-2 flex flex-wrap justify-center gap-4">
           <a href="https://wa.me/34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><MessageCircle size={14} /> WhatsApp</a>
           <a href="https://t.me/+34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Send size={14} /> Telegram</a>
-          <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Mail size={14} /> Email</a>
+          <a href="mailto:globalpass1252@gmail.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 text-emerald-600 hover:underline"><Mail size={14} /> Email</a>
         </div>
       </div>
     </div>

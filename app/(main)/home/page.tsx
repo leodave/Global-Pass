@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
-import { GraduationCap, CreditCard, Heart, Building2, Ship, Home as HomeIcon, Flag, ArrowLeftRight, Lock, Zap, Handshake, MessageCircle, Globe, Send, Mail, Check } from "lucide-react";
+import { GraduationCap, CreditCard, Briefcase, Gamepad2, Ship, Home as HomeIcon, Plane, HelpCircle, Flag, ArrowLeftRight, Lock, Zap, Handshake, MessageCircle, Globe, Send, Mail, Check } from "lucide-react";
 import { ReactNode } from "react";
 
 const services: { icon: ReactNode; title: string; items: string[] }[] = [
@@ -17,24 +17,34 @@ const services: { icon: ReactNode; title: string; items: string[] }[] = [
     items: ["Netflix / Spotify", "Adobe / Microsoft / Canva", "AI tools subscriptions", "App Store / Google Play", "Domains & hosting renewals", "Online course subscriptions"],
   },
   {
-    icon: <Heart size={28} />,
-    title: "Medical Payments",
-    items: ["Hospital deposits abroad", "Treatment payments", "Health insurance fees", "Online doctor consultations", "Medicine import payments"],
+    icon: <Briefcase size={28} />,
+    title: "Freelancer & Remote Work",
+    items: ["Freelance platform fees (Upwork, Fiverr)", "Developer tools (JetBrains, Vercel)", "Portfolio & domain hosting", "Professional certifications", "LinkedIn Premium"],
   },
   {
-    icon: <Building2 size={28} />,
-    title: "Business Payments",
-    items: ["Supplier payments", "Inventory purchases", "Machinery & equipment imports", "Consultant fees", "Franchise & SaaS tool payments"],
+    icon: <Gamepad2 size={28} />,
+    title: "Gaming & Entertainment",
+    items: ["PlayStation / Xbox store purchases", "Steam game purchases", "In-game currency (Fortnite, FIFA)", "YouTube Premium / Disney+", "Streaming upgrades & add-ons"],
   },
   {
     icon: <Ship size={28} />,
-    title: "Import & Trade Services",
-    items: ["Shipping payments", "Freight forwarding fees", "Customs agent fees", "Warehousing in Europe", "Product sample purchases"],
+    title: "Online Shopping & Delivery",
+    items: ["Amazon / AliExpress / eBay purchases", "Personal electronics & gadgets", "Books & study materials", "Clothing & fashion items", "Shipping & forwarding fees"],
   },
   {
     icon: <HomeIcon size={28} />,
     title: "Relocation & Setup Payments",
     items: ["Accommodation booking deposits", "Temporary housing reservations", "Transport card setup fees", "SIM / onboarding service payments"],
+  },
+  {
+    icon: <Plane size={28} />,
+    title: "Travel & Hotel Bookings",
+    items: ["International flight bookings", "Hotel reservations (Booking.com, Airbnb)", "Travel insurance payments", "Event & conference tickets", "Car rental reservations"],
+  },
+  {
+    icon: <HelpCircle size={28} />,
+    title: "Other / Custom Payment",
+    items: ["Any international payment you need", "Tell us what to pay and we handle it", "Donations & crowdfunding", "One-time or recurring payments", "Personalized support for unique requests"],
   },
 ];
 
@@ -93,7 +103,7 @@ export default function HomePage() {
           <div className="flex flex-wrap justify-center gap-4 pt-4 text-sm text-zinc-500">
             <a href="https://wa.me/34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><MessageCircle size={14} /> WhatsApp</a>
             <a href="https://t.me/+34623294239" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Send size={14} /> Telegram</a>
-            <a href="mailto:support@globalpass.com" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Mail size={14} /> Email</a>
+            <a href="https://mail.google.com/mail/?fs=1&to=globalpass1252@gmail.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 py-1 hover:text-emerald-600"><Mail size={14} /> Email</a>
           </div>
         </div>
       </section>

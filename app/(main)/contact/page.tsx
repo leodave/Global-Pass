@@ -4,12 +4,14 @@ import { useState } from "react";
 import { isValidEmail, sanitizeInput } from "@/lib/types";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/Toast";
-import { MessageCircle, Send, Mail } from "lucide-react";
+import { MessageCircle, Send, Mail, Copy, ExternalLink } from "lucide-react";
+
+const EMAIL = "globalpass1252@gmail.com";
+const GMAIL_COMPOSE = `https://mail.google.com/mail/?fs=1&to=${EMAIL}`;
 
 const contacts = [
   { icon: <MessageCircle size={24} />, label: "WhatsApp", href: "https://wa.me/34623294239", desc: "Chat with us instantly" },
   { icon: <Send size={24} />, label: "Telegram", href: "https://t.me/+34623294239", desc: "Message us on Telegram" },
-  { icon: <Mail size={24} />, label: "Email", href: "mailto:support@globalpass.com", desc: "support@globalpass.com" },
 ];
 
 export default function ContactPage() {
@@ -64,6 +66,7 @@ export default function ContactPage() {
               </div>
             </a>
           ))}
+          <EmailCard />
         </div>
       </section>
 
@@ -97,6 +100,32 @@ export default function ContactPage() {
           </button>
         </form>
       </section>
+    </div>
+  );
+}
+
+function EmailCard() {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(EMAIL);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="flex items-center gap-4 rounded-xl border border-zinc-200 p-4 sm:flex-col sm:items-center sm:gap-2 sm:p-5 sm:text-center dark:border-zinc-800">
+      <span className="text-emerald-600 dark:text-emerald-400"><Mail size={24} /></span>
+      <div className="flex-1 sm:flex-none">
+        <span className="font-semibold text-emerald-600 dark:text-emerald-400">Email</span>
+        <p className="text-xs text-zinc-500">{EMAIL}</p>
+        <div className="mt-2 flex gap-2">
+          <a href={GMAIL_COMPOSE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700">
+            <ExternalLink size={12} /> Gmail
+          </a>
+          <button onClick={copy} className="inline-flex items-center gap-1 rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
+            <Copy size={12} /> {copied ? "Copied!" : "Copy"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
