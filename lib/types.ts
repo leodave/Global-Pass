@@ -33,6 +33,11 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
 export interface Payment {
   id: string;
   userId: number;

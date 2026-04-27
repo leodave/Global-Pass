@@ -10,7 +10,7 @@ import Logo from "@/components/Logo";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { setUser } = useAuth();
+  const { setAuth } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,9 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const res = await api.auth.signup({ name, email: form.email.trim(), password: form.password });
-      setUser(res.data);
+      // Auto-login after signup to get JWT token
+      const loginRes = await api.auth.login({ email: form.email.trim(), password: form.password });
+      setAuth(loginRes.data.user, loginRes.data.token);
       router.push("/booking");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Signup failed. Please try again or contact support.");

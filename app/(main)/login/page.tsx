@@ -13,7 +13,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/booking";
-  const { setUser } = useAuth();
+  const { setAuth } = useAuth();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +26,7 @@ function LoginForm() {
     setLoading(true);
     try {
       const res = await api.auth.login(form);
-      setUser(res.data);
+      setAuth(res.data.user, res.data.token);
       router.push(redirectTo);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed. Please check your email and password.");

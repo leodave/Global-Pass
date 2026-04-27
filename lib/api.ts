@@ -1,7 +1,8 @@
-import { ApiResponse, User, Product, Payment, SignupRequest, LoginRequest } from "./types";
+import { ApiResponse, User, Product, Payment, SignupRequest, LoginRequest, LoginResponse } from "./types";
 
 const PROXY = "/api/proxy";
 const REQUEST_TIMEOUT = 15_000;
+const TOKEN_KEY = "gp_token";
 
 class ApiError extends Error {
   status: number;
@@ -12,16 +13,31 @@ class ApiError extends Error {
   }
 }
 
+function getAuthHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const token = typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
+}
+
 async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
   try {
     const res = await fetch(`${PROXY}${endpoint}`, {
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(),
       signal: controller.signal,
       ...options,
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem("gp_user");
+      localStorage.removeItem("gp_session_at");
+      window.location.href = "/login";
+      throw new ApiError("Session expired. Please log in again.", 401);
+    }
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({ message: "Request failed" }));
@@ -73,7 +89,7 @@ export const api = {
     signup: (data: SignupRequest) =>
       request<User>("/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
     login: (data: LoginRequest) =>
-      request<User>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
+      request<LoginResponse>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
   },
   products: {
     getAll: () => requestDirect<Product[]>("/public/api/v1/products"),
@@ -97,9 +113,14 @@ export const api = {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30_000);
       try {
+        const token = typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
+        const headers: Record<string, string> = {};
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
         const res = await fetch(`${PROXY}/api/payments`, {
           method: "POST",
           signal: controller.signal,
+          headers,
           body: formData,
         });
         if (!res.ok) {
