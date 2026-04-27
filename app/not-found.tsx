@@ -1,10 +1,10 @@
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import { NotFoundIllustration } from "@/components/Illustrations";
 
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-5 px-4 text-center">
-      <Logo className="h-12 w-12 text-zinc-300 dark:text-zinc-700" />
+      <NotFoundIllustration className="h-32 w-32" />
       <div>
         <h1 className="text-3xl font-bold sm:text-4xl">Page Not Found</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm text-zinc-500">

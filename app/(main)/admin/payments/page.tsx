@@ -67,7 +67,7 @@ export default function AdminPaymentsPage() {
       .finally(() => setLoading(false));
   };
 
-  const handleStatusUpdate = async (id: string, status: "VERIFIED" | "REJECTED") => {
+  const handleStatusUpdate = async (id: string, status: "VERIFIED" | "REJECTED" | "PENDING") => {
     setActionLoading(id);
     try {
       const res = await api.payments.updateStatus(id, status, adminNotes[id] || undefined);
@@ -158,6 +158,7 @@ export default function AdminPaymentsPage() {
                   </div>
                   <p className="mt-1 text-sm text-zinc-500">
                     Service: <span className="font-medium text-zinc-900 dark:text-white">{p.bookingName}</span>
+                    {p.amount ? <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">EUR {p.amount.toFixed(2)}</span> : null}
                   </p>
                   <p className="text-xs text-zinc-400">{new Date(p.createdAt).toLocaleString()}</p>
                 </div>
@@ -205,6 +206,16 @@ export default function AdminPaymentsPage() {
                       {actionLoading === p.id ? "..." : <><XCircle size={14} /> Reject</>}
                     </button>
                   </div>
+                </div>
+              )}
+
+              {(p.status === "VERIFIED" || p.status === "REJECTED") && (
+                <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                  <button onClick={() => handleStatusUpdate(p.id, "PENDING")}
+                    disabled={actionLoading === p.id}
+                    className="text-xs text-zinc-500 hover:text-zinc-700 hover:underline disabled:opacity-50 dark:hover:text-zinc-300">
+                    {actionLoading === p.id ? "..." : "↩ Revert to Pending"}
+                  </button>
                 </div>
               )}
             </div>

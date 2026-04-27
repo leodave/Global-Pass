@@ -2,27 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Booking } from "@/lib/types";
+import { getServiceById } from "@/lib/services";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
-import { Skeleton } from "@/components/Skeleton";
 import { AlertTriangle, ArrowLeft, ChevronRight, Info, CheckCircle } from "lucide-react";
+import { Skeleton } from "@/components/Skeleton";
 
 function BookingDetailContent() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (id && user) {
-      api.bookings.getById(user.id, id)
-        .then((res) => setBooking(res.data))
-        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load service details."));
-    }
-  }, [id, user]);
+  const booking = id ? getServiceById(id) : undefined;
+  const error = id && !booking ? "Service not found." : "";
 
   if (error) {
     return (

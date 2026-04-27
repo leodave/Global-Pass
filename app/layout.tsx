@@ -35,6 +35,18 @@ export const metadata: Metadata = {
     title: "Global Pass — Your Trusted Gateway for Global Payments",
     description:
       "Global Pass helps Ethiopian students, families, professionals, and businesses complete international payments smoothly and safely.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Global Pass — Your Trusted Gateway for Global Payments",
+      },
+    ],
+  },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
   },
   twitter: {
     card: "summary_large_image",

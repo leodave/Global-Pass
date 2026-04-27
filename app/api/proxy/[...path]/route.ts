@@ -13,6 +13,8 @@ async function proxy(req: NextRequest) {
   const headers: Record<string, string> = {};
   if (contentType && !isMultipart) headers["Content-Type"] = contentType;
   if (isMultipart) headers["Content-Type"] = contentType;
+  const auth = req.headers.get("authorization");
+  if (auth) headers["Authorization"] = auth;
 
   let body: BodyInit | undefined;
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -22,9 +24,15 @@ async function proxy(req: NextRequest) {
   const res = await fetch(url, { method: req.method, headers, body });
   const data = await res.arrayBuffer();
 
+  const responseHeaders: Record<string, string> = {
+    "Content-Type": res.headers.get("Content-Type") || "application/json",
+  };
+  const disposition = res.headers.get("Content-Disposition");
+  if (disposition) responseHeaders["Content-Disposition"] = disposition;
+
   return new NextResponse(data, {
     status: res.status,
-    headers: { "Content-Type": res.headers.get("Content-Type") || "application/json" },
+    headers: responseHeaders,
   });
 }
 

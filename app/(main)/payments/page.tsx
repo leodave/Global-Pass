@@ -5,9 +5,11 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Booking } from "@/lib/types";
+import { getServiceById } from "@/lib/services";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { useToast } from "@/components/Toast";
+import AnimatedCheckmark from "@/components/AnimatedCheckmark";
 import { Upload, Paperclip, Image, FileText, FileSpreadsheet, File, X as XIcon, Lock, MessageCircle, Send, Mail } from "lucide-react";
 
 const ACCEPTED_TYPES = "image/png,image/jpeg,image/webp,application/pdf,.doc,.docx,.xls,.xlsx";
@@ -33,6 +35,7 @@ function PaymentForm() {
   const { user } = useAuth();
   const bookingId = searchParams.get("bookingId");
   const urlAmount = searchParams.get("amount");
+  const urlCurrency = searchParams.get("currency") || "EUR";
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -46,9 +49,9 @@ function PaymentForm() {
 
   useEffect(() => {
     if (bookingId) {
-      api.bookings.getPublicById(bookingId)
-        .then((res) => setBooking(res.data))
-        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load product."));
+      const found = getServiceById(bookingId);
+      if (found) setBooking(found);
+      else setError("Service not found.");
     }
   }, [bookingId]);
 
@@ -75,11 +78,11 @@ function PaymentForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !bookingId || !user) { setError("Please upload your payment proof before submitting."); return; }
+    if (!file || !bookingId || !user || !booking) { setError("Please upload your payment proof before submitting."); return; }
     setSubmitting(true);
     setError("");
     try {
-      await api.payments.upload(file, bookingId, user.id, note || undefined);
+      await api.payments.upload(file, bookingId, user.id, note || undefined, urlAmount ? parseFloat(urlAmount) : undefined);
       toast("Payment proof submitted!", "success");
       setSuccess(true);
     } catch (err) {
@@ -92,7 +95,9 @@ function PaymentForm() {
   if (success) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-2 pt-8 text-center sm:pt-12">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl sm:h-16 sm:w-16 sm:text-4xl dark:bg-green-900/30" aria-hidden="true">✅</div>
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full sm:h-16 sm:w-16" aria-hidden="true">
+          <AnimatedCheckmark size={64} />
+        </div>
         <h1 className="text-xl font-bold sm:text-2xl">Payment Proof Submitted!</h1>
         <p className="text-sm text-zinc-500 sm:text-base">
           Your payment proof for <span className="font-medium text-zinc-900 dark:text-white">{booking?.name}</span> has been received.
@@ -122,9 +127,20 @@ function PaymentForm() {
         <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done</span>
       </div>
 
-      <div>
-        <h1 className="text-xl font-bold sm:text-2xl">Upload Payment Proof</h1>
-        <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, PDF, or document of your payment receipt.</p>
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 shrink-0" aria-hidden="true">
+          <rect width="56" height="56" rx="14" className="fill-rose-50 dark:fill-rose-950/30" />
+          <rect x="14" y="12" width="28" height="34" rx="4" className="fill-white dark:fill-zinc-700" />
+          <rect x="14" y="12" width="28" height="34" rx="4" className="stroke-rose-400 dark:stroke-rose-500" strokeWidth="2" fill="none" />
+          <rect x="19" y="18" width="18" height="3" rx="1.5" className="fill-emerald-500" />
+          <rect x="19" y="24" width="14" height="2.5" rx="1" className="fill-zinc-300 dark:fill-zinc-500" />
+          <rect x="19" y="29" width="18" height="2.5" rx="1" className="fill-zinc-300 dark:fill-zinc-500" />
+          <path d="M22 38l4 4 8-8" className="stroke-emerald-500" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+        <div>
+          <h1 className="text-xl font-bold sm:text-2xl">Upload Payment Proof</h1>
+          <p className="mt-0.5 text-sm text-zinc-500">Upload a screenshot, photo, PDF, or document of your payment receipt.</p>
+        </div>
       </div>
 
       {booking && (
@@ -132,7 +148,7 @@ function PaymentForm() {
           <p className="text-sm text-zinc-500">Service:</p>
           <p className="mt-1 font-semibold">{booking.name}</p>
           {urlAmount && (
-            <p className="mt-1 text-xl font-bold text-emerald-600 sm:text-2xl">USD {parseFloat(urlAmount).toFixed(2)}</p>
+            <p className="mt-1 text-xl font-bold text-emerald-600 sm:text-2xl">{urlCurrency} {parseFloat(urlAmount).toFixed(2)}</p>
           )}
         </div>
       )}
@@ -192,7 +208,7 @@ function PaymentForm() {
           <Lock size={14} /> Your files are securely uploaded. We&apos;ll review within 24 hours.
         </div>
 
-        <button disabled={submitting || !file}
+        <button disabled={submitting || !file || !booking}
           className="w-full rounded-lg bg-emerald-600 py-3.5 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50">
           {submitting ? "Uploading — please wait..." : "Submit Payment Proof"}
         </button>

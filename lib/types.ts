@@ -10,6 +10,7 @@ export interface User {
   email: string;
   role: "USER" | "ADMIN";
   active: boolean;
+  emailVerified: boolean;
   createdAt: string;
 }
 
@@ -45,6 +46,7 @@ export interface Payment {
   userEmail: string;
   bookingId: string;
   bookingName: string;
+  amount: number | null;
   originalFileName: string;
   contentType: string;
   fileSize: number;

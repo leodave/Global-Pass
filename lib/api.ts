@@ -87,15 +87,16 @@ export { ApiError };
 export const api = {
   auth: {
     signup: (data: SignupRequest) =>
-      request<User>("/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
+      request<LoginResponse>("/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
     login: (data: LoginRequest) =>
       request<LoginResponse>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
+    forgotPassword: (email: string) =>
+      request<void>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+    resetPassword: (token: string, newPassword: string) =>
+      request<void>("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) }),
   },
   bookings: {
-    getAll: () => request<Booking[]>("/public/api/v1/users/0/bookings/all"),
-    getPublicById: (id: string) => request<Booking>(`/public/api/v1/users/0/bookings/all/${encodeURIComponent(id)}`),
-    getMy: (userId: number) => request<Booking[]>(`/public/api/v1/users/${encodeURIComponent(userId)}/bookings`),
-    getById: (userId: number, id: string) => request<Booking>(`/public/api/v1/users/${encodeURIComponent(userId)}/bookings/${encodeURIComponent(id)}`),
+    getAll: () => request<any[]>("/api/bookings"),
   },
   users: {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
@@ -103,14 +104,18 @@ export const api = {
       request<User>(`/api/users/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data) }),
     changePassword: (id: number, data: { oldPassword: string; newPassword: string }) =>
       request<void>(`/api/users/${encodeURIComponent(id)}/password`, { method: "PUT", body: JSON.stringify(data) }),
+    deleteAccount: (id: number) =>
+      request<void>(`/api/users/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    getAll: () => request<User[]>("/api/users"),
   },
   payments: {
-    upload: async (file: File, bookingId: string, userId: number, note?: string): Promise<ApiResponse<Payment>> => {
+    upload: async (file: File, bookingId: string, userId: number, note?: string, amount?: number): Promise<ApiResponse<Payment>> => {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("bookingId", bookingId);
       formData.append("userId", String(userId));
       if (note) formData.append("note", note);
+      if (amount) formData.append("amount", String(amount));
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30_000);
@@ -149,9 +154,12 @@ export const api = {
         body: JSON.stringify({ status, adminNote }),
       }),
     getFileUrl: (id: string) => `${PROXY}/api/payments/${encodeURIComponent(id)}/file`,
+    cancel: (id: string) =>
+      request<void>(`/api/payments/${encodeURIComponent(id)}`, { method: "DELETE" }),
   },
   contact: {
     submit: (data: { email: string; message: string; website?: string }) =>
       request<void>("/api/contact", { method: "POST", body: JSON.stringify(data) }),
+    getAll: () => request<any[]>("/api/contact"),
   },
 };

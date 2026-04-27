@@ -30,6 +30,10 @@ export default function Footer({ isLoggedIn = false }: { isLoggedIn?: boolean })
           <div>
             <p className="flex items-center gap-1.5 font-semibold"><span className="text-emerald-600">Global</span><Logo className="h-5 w-5" /><span>Pass</span></p>
             <p className="mt-1 text-sm text-zinc-500">Your trusted gateway for global payments</p>
+            <div className="mt-3 flex items-center gap-2 text-xs text-zinc-400">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500" />
+              Available 24/7
+            </div>
           </div>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-zinc-500 sm:justify-start">
@@ -51,7 +55,13 @@ export default function Footer({ isLoggedIn = false }: { isLoggedIn?: boolean })
           </div>
         </div>
 
-        <p className="mt-8 text-center text-xs text-zinc-400 sm:text-sm">© {new Date().getFullYear()} Global Pass. All rights reserved.</p>
+        <p className="mt-8 text-center text-xs text-zinc-400 sm:text-sm">
+          © {new Date().getFullYear()} Global Pass. All rights reserved.
+          <span className="mx-2">·</span>
+          <Link href="/terms" className="hover:text-emerald-600 dark:hover:text-emerald-400">Terms</Link>
+          <span className="mx-2">·</span>
+          <Link href="/privacy" className="hover:text-emerald-600 dark:hover:text-emerald-400">Privacy</Link>
+        </p>
       </div>
     </footer>
   );

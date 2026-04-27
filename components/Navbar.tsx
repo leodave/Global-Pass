@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import Logo from "@/components/Logo";
-import { Home, LayoutGrid, ArrowLeftRight, HelpCircle, Phone, ShieldCheck, User, LogOut, Menu, X, Sun, Moon, ClipboardList } from "lucide-react";
+import { Home, LayoutGrid, ArrowLeftRight, HelpCircle, Phone, ShieldCheck, User, LogOut, Menu, X, Sun, Moon, ClipboardList, MessageCircle, Users } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 const publicLinks: { href: string; label: string; icon: ReactNode }[] = [
@@ -19,6 +19,13 @@ const publicLinks: { href: string; label: string; icon: ReactNode }[] = [
 const authLinks: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/booking", label: "Services", icon: <LayoutGrid size={16} /> },
   { href: "/my-bookings", label: "My Bookings", icon: <ClipboardList size={16} /> },
+];
+
+const adminLinks: { href: string; label: string; icon: ReactNode }[] = [
+  { href: "/admin/bookings", label: "Bookings", icon: <ClipboardList size={16} /> },
+  { href: "/admin/payments", label: "Payments", icon: <ShieldCheck size={16} /> },
+  { href: "/admin/messages", label: "Messages", icon: <MessageCircle size={16} /> },
+  { href: "/admin/users", label: "Users", icon: <Users size={16} /> },
 ];
 
 export default function Navbar() {
@@ -56,7 +63,7 @@ export default function Navbar() {
 
   const { theme, setTheme } = useTheme();
 
-  const links = user ? authLinks : publicLinks;
+  const links = user ? (user.role === "ADMIN" ? adminLinks : authLinks) : publicLinks;
 
   return (
     <nav ref={menuRef} className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-black/80" role="navigation" aria-label="Main navigation">
@@ -82,13 +89,6 @@ export default function Navbar() {
           ))}
           {user ? (
             <div className="flex items-center gap-3">
-              {user.role === "ADMIN" && (
-                <Link href="/admin/payments"
-                  className={`flex items-center gap-1.5 py-2 transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${pathname.startsWith("/admin") ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}`}
-                  aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
-                  <ShieldCheck size={16} aria-hidden="true" /> Admin
-                </Link>
-              )}
               <Link href="/profile"
                 className={`flex items-center gap-1.5 py-2 transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${pathname === "/profile" ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}`}
                 aria-current={pathname === "/profile" ? "page" : undefined}>
@@ -140,8 +140,8 @@ export default function Navbar() {
           {user ? (
             <>
               {user.role === "ADMIN" && (
-                <Link href="/admin/payments" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
-                  <ShieldCheck size={18} /> Admin
+                <Link href="/admin/bookings" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
+                  <ShieldCheck size={18} /> Admin Bookings
                 </Link>
               )}
               <Link href="/profile" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">

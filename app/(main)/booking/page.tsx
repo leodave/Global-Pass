@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Booking } from "@/lib/types";
+import { services } from "@/lib/services";
 import AuthGuard from "@/components/AuthGuard";
-import { ServiceCardSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import { isValidEmail, sanitizeInput } from "@/lib/types";
+import { EmptySearchIllustration } from "@/components/Illustrations";
 import {
   GraduationCap, Monitor, Briefcase, Gamepad2, ShoppingBag,
   Home, Plane, Package, Search, Send, ChevronRight, X, Calculator,
@@ -35,35 +36,23 @@ function categorize(booking: Booking): string {
 
 function BookingContent() {
   const { user } = useAuth();
-  const [bookings, setBookings] = useState<Booking[]>([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [eurRate, setEurRate] = useState(0);
-
-  const loadBookings = () => {
-    setError("");
-    setLoading(true);
-    api.bookings.getAll()
-      .then((res) => setBookings(res.data))
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load services."))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    if (user) loadBookings();
-  }, [user]);
+  const [rateError, setRateError] = useState(false);
 
   useEffect(() => {
     fetch("/api/rates")
       .then((res) => res.json())
-      .then((data) => { if (data.allLastprice?.EUR) setEurRate(data.allLastprice.EUR); })
-      .catch(() => {});
+      .then((data) => {
+        if (data.allLastprice?.EUR) setEurRate(data.allLastprice.EUR);
+        else setRateError(true);
+      })
+      .catch(() => setRateError(true));
   }, []);
 
-  const filtered = bookings.filter(
+  const filtered = services.filter(
     (p) => p.name.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -83,11 +72,23 @@ function BookingContent() {
     <div className="relative space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-100 dark:from-amber-950/30 dark:via-black dark:to-orange-950/30" />
 
-      <div>
-        <h1 className="text-xl font-bold sm:text-2xl">Pick a service or request a custom one.</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          We handle international payments so you don&apos;t have to.
-        </p>
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 shrink-0" aria-hidden="true">
+          <rect width="56" height="56" rx="14" className="fill-amber-50 dark:fill-amber-950/30" />
+          <rect x="12" y="18" width="32" height="24" rx="4" className="fill-white dark:fill-zinc-700" />
+          <rect x="12" y="18" width="32" height="24" rx="4" className="stroke-amber-500 dark:stroke-amber-400" strokeWidth="2" fill="none" />
+          <rect x="17" y="23" width="14" height="3" rx="1.5" className="fill-emerald-500" />
+          <rect x="17" y="29" width="22" height="2.5" rx="1" className="fill-zinc-300 dark:fill-zinc-500" />
+          <rect x="17" y="34" width="18" height="2.5" rx="1" className="fill-zinc-300 dark:fill-zinc-500" />
+          <circle cx="40" cy="38" r="8" className="fill-emerald-500" />
+          <path d="M37 38h6M40 35v6" className="stroke-white" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <div>
+          <h1 className="text-xl font-bold sm:text-2xl">Pick a service or request a custom one.</h1>
+          <p className="mt-0.5 text-sm text-zinc-500">
+            We handle international payments so you don&apos;t have to.
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -100,19 +101,10 @@ function BookingContent() {
               className="w-full rounded-lg border border-zinc-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
           </div>
 
-          {error ? (
-            <div className="rounded-xl border border-red-200 p-6 text-center dark:border-red-800" role="alert">
-              <p className="font-medium">Failed to load services</p>
-              <p className="mt-1 text-sm text-zinc-500">{error}</p>
-              <button onClick={loadBookings} className="mt-2 text-sm font-medium text-emerald-600 hover:underline">Try again</button>
-            </div>
-          ) : loading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 8 }).map((_, i) => <ServiceCardSkeleton key={i} />)}
-            </div>
-          ) : filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <div className="rounded-xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-              <p className="font-medium">No services found</p>
+              <EmptySearchIllustration className="mx-auto h-20 w-20" />
+              <p className="mt-3 font-medium">No services found</p>
               <p className="mt-1 text-sm text-zinc-500">
                 {search ? "Try a different search or request a custom service." : "New services added regularly."}
               </p>
@@ -146,17 +138,17 @@ function BookingContent() {
                         {selectedId === b.id && (
                           <div className="ml-2 mt-1.5 rounded-lg border border-emerald-200 bg-emerald-50/30 p-3.5 dark:border-emerald-800 dark:bg-emerald-950/10">
                             <div className="flex items-center justify-between">
-                              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Enter your amount (USD)</p>
+                              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Enter your amount (EUR)</p>
                               <button onClick={() => setSelectedId(null)} className="text-zinc-400 hover:text-zinc-600"><X size={14} /></button>
                             </div>
                             <div className="mt-2 flex gap-2">
                               <div className="relative flex-1">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">$</span>
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">€</span>
                                 <input type="number" min="1" step="any" placeholder={b.amount > 0 ? b.amount.toFixed(2) : "0.00"}
                                   value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus
                                   className="w-full rounded-md border border-zinc-300 py-2 pl-7 pr-3 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
                               </div>
-                              <Link href={`/payments?bookingId=${b.id}&amount=${amount || b.amount}`}
+                              <Link href={`/payments?bookingId=${b.id}&amount=${amount || b.amount}&currency=EUR`}
                                 className="shrink-0 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 active:scale-[0.98]">
                                 Pay →
                               </Link>
@@ -167,6 +159,9 @@ function BookingContent() {
                                 <span>≈ <span className="font-semibold text-emerald-600 dark:text-emerald-400">{parseFloat(etbAmount).toLocaleString()} ETB</span></span>
                                 <span className="text-zinc-400">(1 EUR = {eurRate.toFixed(2)} ETB)</span>
                               </div>
+                            )}
+                            {rateError && (
+                              <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">⚠️ Exchange rate unavailable. ETB conversion not shown.</p>
                             )}
                             {b.otherDetails && (
                               <p className="mt-2 text-xs text-zinc-400">ℹ️ {b.otherDetails}</p>
@@ -184,21 +179,21 @@ function BookingContent() {
 
         {/* RIGHT — Custom Service Request */}
         <div className="lg:sticky lg:top-20 lg:self-start">
-          <CustomServiceForm />
+          <CustomServiceForm eurRate={eurRate} rateError={rateError} />
         </div>
       </div>
     </div>
   );
 }
 
-function CustomServiceForm() {
+function CustomServiceForm({ eurRate, rateError }: { eurRate: number; rateError: boolean }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [form, setForm] = useState({
     serviceName: "",
     website: "",
     amount: "",
-    currency: "USD",
+    currency: "EUR",
     email: user?.email || "",
     fullName: user?.name || "",
     details: "",
@@ -206,14 +201,6 @@ function CustomServiceForm() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [eurRate, setEurRate] = useState(0);
-
-  useEffect(() => {
-    fetch("/api/rates")
-      .then((res) => res.json())
-      .then((data) => { if (data.allLastprice?.EUR) setEurRate(data.allLastprice.EUR); })
-      .catch(() => {});
-  }, []);
 
   const etbAmount = form.amount && eurRate ? (parseFloat(form.amount) * eurRate).toFixed(2) : "";
 
@@ -304,8 +291,8 @@ function CustomServiceForm() {
             <label className="mb-1 block text-xs font-medium text-zinc-500">Currency</label>
             <select value={form.currency} onChange={(e) => update("currency", e.target.value)}
               className="w-full rounded-md border border-zinc-300 px-2 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900">
-              <option value="USD">USD</option>
               <option value="EUR">EUR</option>
+              <option value="USD">USD</option>
               <option value="GBP">GBP</option>
               <option value="SAR">SAR</option>
             </select>
