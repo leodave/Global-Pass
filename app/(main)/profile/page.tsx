@@ -1,19 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
-import { sanitizeInput, isValidEmail, isValidPassword, Payment } from "@/lib/types";
+import { sanitizeInput, isValidEmail, isValidPassword } from "@/lib/types";
 import AuthGuard from "@/components/AuthGuard";
 import { useToast } from "@/components/Toast";
-import { PaymentCardSkeleton } from "@/components/Skeleton";
-import { User as UserIcon, ClipboardList, KeyRound, LogOut } from "lucide-react";
+import { User as UserIcon, KeyRound, LogOut } from "lucide-react";
 
-type Tab = "profile" | "bookings" | "password";
+type Tab = "profile" | "password";
 
 const tabs: { key: Tab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   { key: "profile", label: "My Profile", shortLabel: "Profile", icon: <UserIcon size={14} /> },
-  { key: "bookings", label: "My Bookings", shortLabel: "Bookings", icon: <ClipboardList size={14} /> },
   { key: "password", label: "Change Password", shortLabel: "Password", icon: <KeyRound size={14} /> },
 ];
 
@@ -25,19 +23,7 @@ function ProfileContent() {
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const [bookings, setBookings] = useState<Payment[]>([]);
-  const [bookingsLoading, setBookingsLoading] = useState(false);
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (user && tab === "bookings") {
-      setBookingsLoading(true);
-      api.payments.getMy(user.id)
-        .then((res) => setBookings(res.data))
-        .catch(() => setMsg("⚠️ Failed to load bookings."))
-        .finally(() => setBookingsLoading(false));
-    }
-  }, [user, tab]);
 
   if (!user) return null;
 
@@ -84,11 +70,10 @@ function ProfileContent() {
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">My Account</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Manage your profile, view bookings, or change your password.
+          Manage your profile or change your password.
         </p>
       </div>
 
-      {/* Tabs - short labels on mobile */}
       <div className="flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900" role="tablist">
         {tabs.map((t) => (
           <button
@@ -136,48 +121,6 @@ function ProfileContent() {
             {loading ? "Saving..." : "Save Changes"}
           </button>
         </form>
-      )}
-
-      {tab === "bookings" && (
-        <div className="space-y-3" id="panel-bookings" role="tabpanel">
-          {bookingsLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => <PaymentCardSkeleton key={i} />)}
-            </div>
-          ) : bookings.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-300 p-8 text-center sm:p-10 dark:border-zinc-700">
-              <p className="text-3xl" aria-hidden="true">📋</p>
-              <p className="mt-2 font-medium">No bookings yet</p>
-              <p className="mt-1 text-sm text-zinc-500">Once you book a service, it will show up here.</p>
-              <a href="/booking" className="mt-3 inline-block text-sm font-medium text-emerald-600 hover:underline">
-                Browse services →
-              </a>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {bookings.map((b) => (
-                <div key={b.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-                  <div className="flex items-center justify-between">
-                    <p className="font-semibold">{b.productName}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      b.status === "VERIFIED" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                        : b.status === "REJECTED" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                        : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
-                    }`}>{b.status}</span>
-                  </div>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    {b.originalFileName} · {new Date(b.createdAt).toLocaleDateString()}
-                  </p>
-                  {b.adminNote && (
-                    <p className="mt-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
-                      Admin: {b.adminNote}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       )}
 
       {tab === "password" && (

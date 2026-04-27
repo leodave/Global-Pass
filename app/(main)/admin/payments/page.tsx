@@ -93,7 +93,7 @@ export default function AdminPaymentsPage() {
     ? statusFiltered.filter((p) =>
         p.userName.toLowerCase().includes(search.toLowerCase()) ||
         p.userEmail.toLowerCase().includes(search.toLowerCase()) ||
-        p.productName.toLowerCase().includes(search.toLowerCase())
+        p.bookingName.toLowerCase().includes(search.toLowerCase())
       )
     : statusFiltered;
 
@@ -157,7 +157,7 @@ export default function AdminPaymentsPage() {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[p.status]}`}>{p.status}</span>
                   </div>
                   <p className="mt-1 text-sm text-zinc-500">
-                    Service: <span className="font-medium text-zinc-900 dark:text-white">{p.productName}</span>
+                    Service: <span className="font-medium text-zinc-900 dark:text-white">{p.bookingName}</span>
                   </p>
                   <p className="text-xs text-zinc-400">{new Date(p.createdAt).toLocaleString()}</p>
                 </div>

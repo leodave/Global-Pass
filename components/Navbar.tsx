@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import Logo from "@/components/Logo";
-import { Home, LayoutGrid, ArrowLeftRight, HelpCircle, Phone, ShieldCheck, User, LogOut, Menu, X, Sun, Moon } from "lucide-react";
+import { Home, LayoutGrid, ArrowLeftRight, HelpCircle, Phone, ShieldCheck, User, LogOut, Menu, X, Sun, Moon, ClipboardList } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 const publicLinks: { href: string; label: string; icon: ReactNode }[] = [
@@ -18,6 +18,7 @@ const publicLinks: { href: string; label: string; icon: ReactNode }[] = [
 
 const authLinks: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/booking", label: "Services", icon: <LayoutGrid size={16} /> },
+  { href: "/my-bookings", label: "My Bookings", icon: <ClipboardList size={16} /> },
 ];
 
 export default function Navbar() {

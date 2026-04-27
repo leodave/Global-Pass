@@ -4,7 +4,7 @@ import { useEffect, useState, Suspense, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { Product } from "@/lib/types";
+import { Booking } from "@/lib/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { useToast } from "@/components/Toast";
@@ -31,9 +31,10 @@ function PaymentForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const productId = searchParams.get("productId");
+  const bookingId = searchParams.get("bookingId");
+  const urlAmount = searchParams.get("amount");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [product, setProduct] = useState<Product | null>(null);
+  const [booking, setBooking] = useState<Booking | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -44,12 +45,12 @@ function PaymentForm() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (productId) {
-      api.products.getById(productId)
-        .then((product) => setProduct(product))
+    if (bookingId) {
+      api.bookings.getPublicById(bookingId)
+        .then((res) => setBooking(res.data))
         .catch((err) => setError(err instanceof Error ? err.message : "Failed to load product."));
     }
-  }, [productId, user, router]);
+  }, [bookingId]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -74,11 +75,11 @@ function PaymentForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !productId || !user) { setError("Please upload your payment proof before submitting."); return; }
+    if (!file || !bookingId || !user) { setError("Please upload your payment proof before submitting."); return; }
     setSubmitting(true);
     setError("");
     try {
-      await api.payments.upload(file, productId, user.id, note || undefined);
+      await api.payments.upload(file, bookingId, user.id, note || undefined);
       toast("Payment proof submitted!", "success");
       setSuccess(true);
     } catch (err) {
@@ -94,13 +95,13 @@ function PaymentForm() {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl sm:h-16 sm:w-16 sm:text-4xl dark:bg-green-900/30" aria-hidden="true">✅</div>
         <h1 className="text-xl font-bold sm:text-2xl">Payment Proof Submitted!</h1>
         <p className="text-sm text-zinc-500 sm:text-base">
-          Your payment proof for <span className="font-medium text-zinc-900 dark:text-white">{product?.name}</span> has been received.
+          Your payment proof for <span className="font-medium text-zinc-900 dark:text-white">{booking?.name}</span> has been received.
         </p>
         <p className="text-xs text-zinc-400 sm:text-sm">
           Our team will verify your payment and confirm your booking within 24 hours.
         </p>
         <div className="flex flex-col gap-2 pt-2">
-          <button onClick={() => router.push("/profile")} className="w-full rounded-full bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 active:scale-[0.98]">
+          <button onClick={() => router.push("/my-bookings")} className="w-full rounded-full bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 active:scale-[0.98]">
             View My Bookings
           </button>
           <Link href="/booking" className="py-2 text-sm text-zinc-500 hover:underline">Browse more services</Link>
@@ -126,11 +127,13 @@ function PaymentForm() {
         <p className="mt-1 text-sm text-zinc-500">Upload a screenshot, photo, PDF, or document of your payment receipt.</p>
       </div>
 
-      {product && (
+      {booking && (
         <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-          <p className="text-sm text-zinc-500">Service booked:</p>
-          <p className="mt-1 font-semibold">{product.name}</p>
-          <p className="mt-1 text-xl font-bold text-emerald-600 sm:text-2xl">{product.currency} {product.amount?.toFixed(2)}</p>
+          <p className="text-sm text-zinc-500">Service:</p>
+          <p className="mt-1 font-semibold">{booking.name}</p>
+          {urlAmount && (
+            <p className="mt-1 text-xl font-bold text-emerald-600 sm:text-2xl">USD {parseFloat(urlAmount).toFixed(2)}</p>
+          )}
         </div>
       )}
 

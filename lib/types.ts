@@ -13,7 +13,7 @@ export interface User {
   createdAt: string;
 }
 
-export interface Product {
+export interface Booking {
   id: string;
   name: string;
   description: string;
@@ -43,8 +43,8 @@ export interface Payment {
   userId: number;
   userName: string;
   userEmail: string;
-  productId: string;
-  productName: string;
+  bookingId: string;
+  bookingName: string;
   originalFileName: string;
   contentType: string;
   fileSize: number;

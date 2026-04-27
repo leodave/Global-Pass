@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
-import { Product } from "@/lib/types";
+import { useAuth } from "@/lib/auth-context";
+import { Booking } from "@/lib/types";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { Skeleton } from "@/components/Skeleton";
@@ -11,16 +12,17 @@ import { AlertTriangle, ArrowLeft, ChevronRight, Info, CheckCircle } from "lucid
 
 function BookingDetailContent() {
   const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
+  const { user } = useAuth();
+  const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (id) {
-      api.products.getById(id)
-        .then((product) => setProduct(product))
+    if (id && user) {
+      api.bookings.getById(user.id, id)
+        .then((res) => setBooking(res.data))
         .catch((err) => setError(err instanceof Error ? err.message : "Failed to load service details."));
     }
-  }, [id]);
+  }, [id, user]);
 
   if (error) {
     return (
@@ -35,7 +37,7 @@ function BookingDetailContent() {
     );
   }
 
-  if (!product) {
+  if (!booking) {
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         <Skeleton className="h-4 w-32" />
@@ -67,25 +69,25 @@ function BookingDetailContent() {
         <span className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1.5 dark:bg-zinc-800">Step 3: Done <CheckCircle size={12} /></span>
       </div>
 
-      <h1 className="text-2xl font-bold sm:text-3xl">{product.name}</h1>
-      <p className="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{product.description}</p>
+      <h1 className="text-2xl font-bold sm:text-3xl">{booking.name}</h1>
+      <p className="text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{booking.description}</p>
 
       <div className="rounded-xl border border-zinc-200 p-4 sm:p-6 dark:border-zinc-800">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm text-zinc-500">Total Price</p>
-            <p className="text-2xl font-bold sm:text-3xl">{product.currency} {product.amount?.toFixed(2)}</p>
+            <p className="text-2xl font-bold sm:text-3xl">{booking.currency} {booking.amount?.toFixed(2)}</p>
           </div>
           <Link
-            href={`/payments?productId=${product.id}`}
+            href={`/payments?bookingId=${booking.id}`}
             className="w-full rounded-full bg-emerald-600 px-8 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.98] sm:w-auto"
           >
             Continue to Payment →
           </Link>
         </div>
-        {product.otherDetails && (
+        {booking.otherDetails && (
           <p className="mt-4 flex items-center gap-2 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-500 dark:bg-zinc-900">
-            <Info size={14} className="shrink-0" /> {product.otherDetails}
+            <Info size={14} className="shrink-0" /> {booking.otherDetails}
           </p>
         )}
       </div>

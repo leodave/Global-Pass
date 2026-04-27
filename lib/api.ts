@@ -1,4 +1,4 @@
-import { ApiResponse, User, Product, Payment, SignupRequest, LoginRequest, LoginResponse } from "./types";
+import { ApiResponse, User, Booking, Payment, SignupRequest, LoginRequest, LoginResponse } from "./types";
 
 const PROXY = "/api/proxy";
 const REQUEST_TIMEOUT = 15_000;
@@ -91,9 +91,11 @@ export const api = {
     login: (data: LoginRequest) =>
       request<LoginResponse>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
   },
-  products: {
-    getAll: () => requestDirect<Product[]>("/public/api/v1/products"),
-    getById: (id: string) => requestDirect<Product>(`/public/api/v1/products/${encodeURIComponent(id)}`),
+  bookings: {
+    getAll: () => request<Booking[]>("/public/api/v1/users/0/bookings/all"),
+    getPublicById: (id: string) => request<Booking>(`/public/api/v1/users/0/bookings/all/${encodeURIComponent(id)}`),
+    getMy: (userId: number) => request<Booking[]>(`/public/api/v1/users/${encodeURIComponent(userId)}/bookings`),
+    getById: (userId: number, id: string) => request<Booking>(`/public/api/v1/users/${encodeURIComponent(userId)}/bookings/${encodeURIComponent(id)}`),
   },
   users: {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
@@ -103,10 +105,10 @@ export const api = {
       request<void>(`/api/users/${encodeURIComponent(id)}/password`, { method: "PUT", body: JSON.stringify(data) }),
   },
   payments: {
-    upload: async (file: File, productId: string, userId: number, note?: string): Promise<ApiResponse<Payment>> => {
+    upload: async (file: File, bookingId: string, userId: number, note?: string): Promise<ApiResponse<Payment>> => {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("productId", productId);
+      formData.append("bookingId", bookingId);
       formData.append("userId", String(userId));
       if (note) formData.append("note", note);
 
