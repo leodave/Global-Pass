@@ -10,14 +10,14 @@ import { useTheme } from "@/components/ThemeProvider";
 
 const publicLinks: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/home", label: "Home", icon: <Home size={16} /> },
-  { href: "/booking", label: "Services", icon: <LayoutGrid size={16} /> },
+  { href: "/booking", label: "Book Now", icon: <LayoutGrid size={16} /> },
   { href: "/rate-calculator", label: "Rates", icon: <ArrowLeftRight size={16} /> },
   { href: "/support", label: "Help", icon: <HelpCircle size={16} /> },
   { href: "/contact", label: "Contact", icon: <Phone size={16} /> },
 ];
 
 const authLinks: { href: string; label: string; icon: ReactNode }[] = [
-  { href: "/booking", label: "Services", icon: <LayoutGrid size={16} /> },
+  { href: "/booking", label: "Book Now", icon: <LayoutGrid size={16} /> },
   { href: "/my-bookings", label: "My Bookings", icon: <ClipboardList size={16} /> },
 ];
 
@@ -32,9 +32,16 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -66,8 +73,8 @@ export default function Navbar() {
   const links = user ? (user.role === "ADMIN" ? adminLinks : authLinks) : publicLinks;
 
   return (
-    <nav ref={menuRef} className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-black/80" role="navigation" aria-label="Main navigation">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16">
+    <nav ref={menuRef} className={`sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur transition-all duration-300 dark:border-zinc-800 dark:bg-black/80 ${scrolled ? "py-0 shadow-sm" : "py-1"}`} role="navigation" aria-label="Main navigation">
+      <div className={`mx-auto flex max-w-6xl items-center justify-between px-4 transition-all duration-300 ${scrolled ? "h-12 sm:h-13" : "h-14 sm:h-16"}`}>
         <div className="flex items-center gap-6">
           <Link href="/home" className="flex items-center gap-1.5 text-lg font-bold tracking-tight sm:gap-2 sm:text-xl" aria-label="Global Pass home">
             <span className="text-emerald-600 dark:text-emerald-400">Global</span>

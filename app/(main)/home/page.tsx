@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useEffect, useRef, useState, ReactNode } from "react";
+import FadeIn from "@/components/FadeIn";
+import TypingEffect from "@/components/TypingEffect";
 import {
   GraduationCap, CreditCard, Briefcase, Gamepad2, Ship,
   Home as HomeIcon, Plane, HelpCircle, Flag, ArrowLeftRight,
@@ -10,15 +12,15 @@ import {
   Check, Star, UserPlus, Upload, CheckCircle, ArrowRight,
 } from "lucide-react";
 
-const services: { icon: ReactNode; title: string; items: string[] }[] = [
-  { icon: <GraduationCap size={28} />, title: "Study Abroad Payments", items: ["Tuition fee payments", "University deposit payments", "Application fee payments", "Exam registrations (IELTS, TOEFL, GRE)", "Student housing reservation payments"] },
-  { icon: <CreditCard size={28} />, title: "Digital Subscription Payments", items: ["Netflix / Spotify", "Adobe / Microsoft / Canva", "AI tools subscriptions", "App Store / Google Play", "Domains & hosting renewals", "Online course subscriptions"] },
-  { icon: <Briefcase size={28} />, title: "Freelancer & Remote Work", items: ["Freelance platform fees (Upwork, Fiverr)", "Developer tools (JetBrains, Vercel)", "Portfolio & domain hosting", "Professional certifications", "LinkedIn Premium"] },
-  { icon: <Gamepad2 size={28} />, title: "Gaming & Entertainment", items: ["PlayStation / Xbox store purchases", "Steam game purchases", "In-game currency (Fortnite, FIFA)", "YouTube Premium / Disney+", "Streaming upgrades & add-ons"] },
-  { icon: <Ship size={28} />, title: "Online Shopping & Delivery", items: ["Amazon / AliExpress / eBay purchases", "Personal electronics & gadgets", "Books & study materials", "Clothing & fashion items", "Shipping & forwarding fees"] },
-  { icon: <HomeIcon size={28} />, title: "Relocation & Setup Payments", items: ["Accommodation booking deposits", "Temporary housing reservations", "Transport card setup fees", "SIM / onboarding service payments"] },
-  { icon: <Plane size={28} />, title: "Travel & Hotel Bookings", items: ["International flight bookings", "Hotel reservations (Booking.com, Airbnb)", "Travel insurance payments", "Event & conference tickets", "Car rental reservations"] },
-  { icon: <HelpCircle size={28} />, title: "Other / Custom Payment", items: ["Any international payment you need", "Tell us what to pay and we handle it", "Donations & crowdfunding", "One-time or recurring payments", "Personalized support for unique requests"] },
+const services: { icon: ReactNode; title: string; desc: string }[] = [
+  { icon: <GraduationCap size={28} />, title: "Study Abroad Payments", desc: "Tuition, application fees, exam registrations (IELTS, TOEFL, GRE), student housing" },
+  { icon: <CreditCard size={28} />, title: "Digital Subscriptions", desc: "Netflix, Spotify, Adobe, AI tools, App Store, domains & hosting" },
+  { icon: <Briefcase size={28} />, title: "Freelancer & Remote Work", desc: "Upwork, Fiverr, JetBrains, Vercel, LinkedIn Premium, certifications" },
+  { icon: <Gamepad2 size={28} />, title: "Gaming & Entertainment", desc: "PlayStation, Xbox, Steam, YouTube Premium, Disney+" },
+  { icon: <Ship size={28} />, title: "Online Shopping", desc: "Amazon, AliExpress, eBay — electronics, books, clothing, shipping" },
+  { icon: <HomeIcon size={28} />, title: "Relocation & Setup", desc: "Accommodation deposits, housing, transport cards, SIM cards" },
+  { icon: <Plane size={28} />, title: "Travel & Bookings", desc: "Flights, hotels, travel insurance, event tickets, car rentals" },
+  { icon: <HelpCircle size={28} />, title: "Custom Payment", desc: "Any international payment — tell us what you need and we handle it" },
 ];
 
 const whyUs: { icon: ReactNode; text: string }[] = [
@@ -74,6 +76,48 @@ function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: str
   }, [target]);
 
   return <div ref={ref} className="text-3xl font-bold text-gradient sm:text-4xl">{count}{suffix}</div>;
+}
+
+function TestimonialCarousel() {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setActive((i) => (i + 1) % testimonials.length), 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="relative mx-auto max-w-lg">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
+        {testimonials.map((t, i) => (
+          <div key={t.name} className={`p-6 transition-all duration-500 ${i === active ? "block animate-fade-up" : "hidden"}`}>
+            <div className="flex gap-0.5">
+              {Array.from({ length: 5 }).map((_, j) => (
+                <Star key={j} size={14} className={j < t.stars ? "fill-amber-400 text-amber-400" : "text-zinc-200 dark:text-zinc-700"} />
+              ))}
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">&ldquo;{t.text}&rdquo;</p>
+            <div className="mt-4 flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                {t.name.charAt(0)}
+              </div>
+              <div>
+                <p className="text-sm font-medium">{t.name}</p>
+                <p className="text-xs text-zinc-400">{t.role}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-center gap-2">
+        {testimonials.map((_, i) => (
+          <button key={i} onClick={() => setActive(i)}
+            className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-emerald-500" : "w-2 bg-zinc-300 dark:bg-zinc-600"}`}
+            aria-label={`Show testimonial ${i + 1}`} />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function HomePage() {
@@ -189,10 +233,10 @@ export default function HomePage() {
             </p>
           )}
 
-          <div className="mx-auto w-28 sm:w-36">
+          <div className="mx-auto w-28 sm:w-36 animate-float">
             <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full drop-shadow-lg" aria-hidden="true">
-              <circle cx="100" cy="100" r="80" className="fill-emerald-50 dark:fill-emerald-950/30" />
-              <circle cx="100" cy="100" r="55" className="stroke-emerald-300 dark:stroke-emerald-700" strokeWidth="2" fill="none" />
+              <circle cx="100" cy="100" r="80" className="fill-emerald-50 dark:fill-emerald-950/30 animate-pulse-glow" />
+              <circle cx="100" cy="100" r="55" className="stroke-emerald-300 dark:stroke-emerald-700 animate-slow-spin" strokeWidth="2" fill="none" style={{ transformOrigin: '100px 100px' }} />
               <ellipse cx="100" cy="100" rx="55" ry="22" className="stroke-emerald-200 dark:stroke-emerald-800" strokeWidth="1.5" fill="none" />
               <ellipse cx="100" cy="100" rx="22" ry="55" className="stroke-emerald-200 dark:stroke-emerald-800" strokeWidth="1.5" fill="none" />
               <circle cx="70" cy="80" r="6" className="fill-emerald-500/20" />
@@ -205,7 +249,7 @@ export default function HomePage() {
 
           <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Your Trusted Gateway for{" "}
-            <span className="text-gradient">Global Payments</span>
+            <TypingEffect />
           </h1>
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
             Many important global services require foreign currency payments that
@@ -313,6 +357,7 @@ export default function HomePage() {
       </div>
 
       {/* How It Works */}
+      <FadeIn>
       <section className="space-y-8 sm:space-y-10">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Simple Process</p>
@@ -330,8 +375,10 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </FadeIn>
 
       {/* Core Services */}
+      <FadeIn>
       <section className="space-y-8 sm:space-y-10">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">What We Offer</p>
@@ -343,23 +390,18 @@ export default function HomePage() {
 
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {services.map((s, i) => (
-            <div key={s.title} className="card-hover stagger-item group rounded-2xl border border-zinc-200 p-5 sm:p-6 dark:border-zinc-800" style={{ animationDelay: `${i * 60}ms` }}>
+            <div key={s.title} className="card-hover icon-bounce stagger-item group rounded-2xl border border-zinc-200 p-5 sm:p-6 dark:border-zinc-800" style={{ animationDelay: `${i * 60}ms` }}>
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:group-hover:bg-emerald-950/50">{s.icon}</div>
               <h3 className="mt-2 text-base font-semibold sm:mt-3 sm:text-lg">{s.title}</h3>
-              <ul className="mt-2 space-y-1 sm:mt-3 sm:space-y-1.5">
-                {s.items.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    <Check size={14} className="mt-0.5 shrink-0 text-emerald-500" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
+      </FadeIn>
 
       {/* Why Choose Us */}
+      <FadeIn>
       <section className="rounded-2xl bg-zinc-50 px-4 py-10 sm:rounded-3xl sm:px-6 sm:py-16 dark:bg-zinc-900/50">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Why Global Pass</p>
@@ -367,15 +409,17 @@ export default function HomePage() {
         </div>
         <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {whyUs.map((w) => (
-            <div key={w.text} className="card-hover flex items-center gap-3 rounded-xl bg-white p-3.5 shadow-sm sm:p-4 dark:bg-zinc-800">
+            <div key={w.text} className="card-hover icon-bounce flex items-center gap-3 rounded-xl bg-white p-3.5 shadow-sm sm:p-4 dark:bg-zinc-800">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400">{w.icon}</span>
               <span className="text-sm font-medium">{w.text}</span>
             </div>
           ))}
         </div>
       </section>
+      </FadeIn>
 
       {/* Social Proof / Testimonials */}
+      <FadeIn>
       <section className="space-y-8 sm:space-y-10">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Trusted by Ethiopians</p>
@@ -384,18 +428,13 @@ export default function HomePage() {
 
         <div className="flex flex-wrap items-center justify-center gap-6 text-center text-sm text-zinc-500 sm:gap-10">
           <div>
-            <AnimatedCounter target={500} suffix="+" />
+            <AnimatedCounter target={50} suffix="+" />
             <p className="mt-1">Payments processed</p>
           </div>
           <div className="hidden h-10 w-px bg-zinc-200 sm:block dark:bg-zinc-700" />
           <div>
-            <AnimatedCounter target={200} suffix="+" />
+            <AnimatedCounter target={30} suffix="+" />
             <p className="mt-1">Happy users</p>
-          </div>
-          <div className="hidden h-10 w-px bg-zinc-200 sm:block dark:bg-zinc-700" />
-          <div>
-            <AnimatedCounter target={38} />
-            <p className="mt-1">Services available</p>
           </div>
           <div className="hidden h-10 w-px bg-zinc-200 sm:block dark:bg-zinc-700" />
           <div>
@@ -404,30 +443,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          {testimonials.map((t) => (
-            <div key={t.name} className="card-hover rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={14} className={i < t.stars ? "fill-amber-400 text-amber-400" : "text-zinc-200 dark:text-zinc-700"} />
-                ))}
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">&ldquo;{t.text}&rdquo;</p>
-              <div className="mt-4 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-                  {t.name.charAt(0)}
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{t.name}</p>
-                  <p className="text-xs text-zinc-400">{t.role}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <TestimonialCarousel />
       </section>
+      </FadeIn>
 
       {/* Mission */}
+      <FadeIn direction="scale">
       <section className="mx-auto max-w-2xl px-2 text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 sm:text-sm dark:text-emerald-400">Our Mission</p>
         <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Bridging Africa & Europe</h2>
@@ -437,8 +458,10 @@ export default function HomePage() {
           support, and smooth payment coordination.
         </p>
       </section>
+      </FadeIn>
 
       {/* CTA */}
+      <FadeIn>
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 px-4 py-10 text-center text-white sm:rounded-3xl sm:px-6 sm:py-16 dark:from-emerald-700 dark:to-emerald-800">
         <h2 className="text-2xl font-bold sm:text-3xl">Ready to Get Started?</h2>
         <p className="mx-auto mt-3 max-w-lg text-sm text-emerald-100 sm:text-base">
@@ -466,6 +489,7 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      </FadeIn>
     </div>
   );
 }

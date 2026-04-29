@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { RateCardSkeleton, Skeleton } from "@/components/Skeleton";
 import { ArrowLeftRight } from "lucide-react";
+import FadeIn from "@/components/FadeIn";
 
 const CURRENCIES = ["EUR", "USD", "GBP", "SAR"] as const;
 const FLAGS: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", SAR: "🇸🇦" };
@@ -42,6 +43,7 @@ export default function RateCalculatorPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6 py-8">
+      <FadeIn>
       <div className="text-center">
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400">
           <ArrowLeftRight size={24} />
@@ -52,6 +54,7 @@ export default function RateCalculatorPage() {
         <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Rate Calculator</h1>
         <p className="mt-2 text-sm text-zinc-500">Real-time parallel market rates</p>
       </div>
+      </FadeIn>
 
       {loading ? (
         <>
@@ -74,7 +77,7 @@ export default function RateCalculatorPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {CURRENCIES.map((c) => (
               <button key={c} onClick={() => setCurrency(c)}
-                className={`rounded-xl border p-3 text-center transition ${currency === c
+                className={`card-hover icon-bounce rounded-xl border p-3 text-center transition ${currency === c
                   ? "border-emerald-500 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/30"
                   : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"}`}>
                 <p className="text-lg">{FLAGS[c]}</p>
@@ -118,19 +121,6 @@ export default function RateCalculatorPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="flex items-center gap-3">
-              <svg viewBox="0 0 40 40" fill="none" className="h-9 w-9 shrink-0" aria-hidden="true">
-                <rect width="40" height="40" rx="10" className="fill-amber-50 dark:fill-amber-950/30" />
-                <path d="M12 28V14l8-4 8 4v14l-8 4-8-4z" className="fill-amber-400/20 stroke-amber-500" strokeWidth="1.5" />
-                <path d="M20 10v18M12 14l8 4 8-4" className="stroke-amber-500" strokeWidth="1.5" />
-              </svg>
-              <div className="text-xs text-zinc-500">
-                <p className="font-medium text-zinc-700 dark:text-zinc-300">Rates update every 60 seconds</p>
-                <p>These are parallel market rates. Actual rates may vary at time of payment processing.</p>
-              </div>
-            </div>
-          </div>
 
         </>
       )}
