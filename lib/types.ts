@@ -16,11 +16,17 @@ export interface User {
 
 export interface Booking {
   id: string;
+  userId: number;
   name: string;
   description: string;
+  pageLink: string;
+  loginUsername: string;
+  loginPassword: string;
   amount: number;
   currency: string;
   otherDetails: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface SignupRequest {

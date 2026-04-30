@@ -87,16 +87,24 @@ export { ApiError };
 export const api = {
   auth: {
     signup: (data: SignupRequest) =>
-      request<LoginResponse>("/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
+      request<LoginResponse>("/public/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
     login: (data: LoginRequest) =>
-      request<LoginResponse>("/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
+      request<LoginResponse>("/public/api/auth/login", { method: "POST", body: JSON.stringify(data) }),
     forgotPassword: (email: string) =>
-      request<void>("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+      request<void>("/public/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
     resetPassword: (token: string, newPassword: string) =>
-      request<void>("/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) }),
+      request<void>("/public/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) }),
   },
   bookings: {
     getAll: () => request<any[]>("/api/bookings"),
+    getByUser: (userId: number) => request<Booking[]>(`/public/api/v1/users/${userId}/bookings`),
+    getById: (userId: number, id: string) => request<Booking>(`/public/api/v1/users/${userId}/bookings/${id}`),
+    create: (userId: number, data: { name: string; description?: string; pageLink: string; loginUsername: string; loginPassword: string; amount: number; currency: string; otherDetails?: string }) =>
+      request<Booking>(`/public/api/v1/users/${userId}/bookings`, { method: "POST", body: JSON.stringify(data) }),
+    update: (userId: number, id: string, data: { name: string; description?: string; pageLink: string; loginUsername: string; loginPassword: string; amount: number; currency: string; otherDetails?: string }) =>
+      request<Booking>(`/public/api/v1/users/${userId}/bookings/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+    delete: (userId: number, id: string) =>
+      request<void>(`/public/api/v1/users/${userId}/bookings/${id}`, { method: "DELETE" }),
   },
   users: {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
@@ -157,9 +165,5 @@ export const api = {
     cancel: (id: string) =>
       request<void>(`/api/payments/${encodeURIComponent(id)}`, { method: "DELETE" }),
   },
-  contact: {
-    submit: (data: { email: string; message: string; website?: string }) =>
-      request<void>("/api/contact", { method: "POST", body: JSON.stringify(data) }),
-    getAll: () => request<any[]>("/api/contact"),
-  },
+
 };

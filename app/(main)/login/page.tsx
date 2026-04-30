@@ -84,7 +84,7 @@ function LoginForm() {
               </button>
             </div>
             <div className="mt-1 text-right">
-              <Link href="/contact" className="text-xs text-emerald-600 hover:underline dark:text-emerald-400">Forgot password?</Link>
+              <Link href="/forgot-password" className="text-xs text-emerald-600 hover:underline dark:text-emerald-400">Forgot password?</Link>
             </div>
           </div>
 
