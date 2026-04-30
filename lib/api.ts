@@ -97,14 +97,14 @@ export const api = {
   },
   bookings: {
     getAll: () => request<any[]>("/api/bookings"),
-    getByUser: (userId: number) => request<Booking[]>(`/public/api/v1/users/${userId}/bookings`),
-    getById: (userId: number, id: string) => request<Booking>(`/public/api/v1/users/${userId}/bookings/${id}`),
+    getByUser: (userId: number) => request<Booking[]>(`/api/v1/users/${userId}/bookings`),
+    getById: (userId: number, id: string) => request<Booking>(`/api/v1/users/${userId}/bookings/${id}`),
     create: (userId: number, data: { name: string; description?: string; pageLink: string; loginUsername: string; loginPassword: string; amount: number; currency: string; otherDetails?: string }) =>
-      request<Booking>(`/public/api/v1/users/${userId}/bookings`, { method: "POST", body: JSON.stringify(data) }),
+      request<Booking>(`/api/v1/users/${userId}/bookings`, { method: "POST", body: JSON.stringify(data) }),
     update: (userId: number, id: string, data: { name: string; description?: string; pageLink: string; loginUsername: string; loginPassword: string; amount: number; currency: string; otherDetails?: string }) =>
-      request<Booking>(`/public/api/v1/users/${userId}/bookings/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+      request<Booking>(`/api/v1/users/${userId}/bookings/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     delete: (userId: number, id: string) =>
-      request<void>(`/public/api/v1/users/${userId}/bookings/${id}`, { method: "DELETE" }),
+      request<void>(`/api/v1/users/${userId}/bookings/${id}`, { method: "DELETE" }),
   },
   users: {
     getById: (id: number) => request<User>(`/api/users/${encodeURIComponent(id)}`),
