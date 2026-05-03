@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { Booking } from "@/lib/types";
-import { getServiceById } from "@/lib/services";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { useToast } from "@/components/Toast";
@@ -48,12 +47,12 @@ function PaymentForm() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (bookingId) {
-      const found = getServiceById(bookingId);
-      if (found) setBooking(found);
-      else setError("Service not found.");
+    if (bookingId && user) {
+      api.bookings.getById(user.id, bookingId)
+        .then((res) => setBooking(res.data))
+        .catch(() => setError("Service not found."));
     }
-  }, [bookingId]);
+  }, [bookingId, user]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
