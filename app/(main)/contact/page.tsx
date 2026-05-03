@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { isValidEmail, sanitizeInput } from "@/lib/types";
-import { api } from "@/lib/api";
 import { useToast } from "@/components/Toast";
 import FadeIn from "@/components/FadeIn";
 import { MessageCircle, Send, Mail, Copy, ExternalLink, Headphones, PenLine } from "lucide-react";
@@ -29,17 +28,12 @@ export default function ContactPage() {
     const cleanMessage = sanitizeInput(message);
     if (cleanMessage.length < 10) { setError("Please write at least 10 characters so we can help you."); return; }
 
-    setLoading(true);
-    try {
-      await api.contact.submit({ email: email.trim(), message: cleanMessage });
-      toast("Message sent! We'll get back to you within 24 hours.", "success");
-      setEmail("");
-      setMessage("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    const subject = encodeURIComponent("GlobalPass Contact");
+    const body = encodeURIComponent(`From: ${email.trim()}\n\n${cleanMessage}`);
+    window.open(`mailto:${EMAIL}?subject=${subject}&body=${body}`, "_blank");
+    toast("Opening your email client...", "success");
+    setEmail("");
+    setMessage("");
   };
 
   return (

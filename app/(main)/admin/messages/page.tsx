@@ -20,7 +20,6 @@ export default function AdminMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-
   useEffect(() => {
     if (!isLoading && (!user || user.role !== "ADMIN")) router.push("/home");
   }, [user, isLoading, router]);
