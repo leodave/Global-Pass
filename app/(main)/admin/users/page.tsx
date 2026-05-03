@@ -1,36 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
-import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { User } from "@/lib/types";
 import { Search, Users, Shield, UserIcon } from "lucide-react";
 
 export default function AdminUsersPage() {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== "ADMIN")) router.push("/home");
-  }, [user, isLoading, router]);
-
-  useEffect(() => {
-    if (user?.role === "ADMIN") {
-      api.users.getAll()
-        .then((res) => setUsers(res.data))
-        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load"))
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
-
-  if (isLoading || !user || user.role !== "ADMIN") {
-    return <div className="flex justify-center py-24"><div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" /></div>;
-  }
+    api.users.getAll()
+      .then((res) => setUsers(res.data))
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load"))
+      .finally(() => setLoading(false));
+  }, []);
 
   const filtered = search
     ? users.filter((u) =>
@@ -80,6 +66,7 @@ export default function AdminUsersPage() {
               <tr>
                 <th className="px-4 py-3 font-medium">User</th>
                 <th className="px-4 py-3 font-medium">Role</th>
+                <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Joined</th>
               </tr>
             </thead>
@@ -98,6 +85,11 @@ export default function AdminUsersPage() {
                     }`}>
                       {u.role === "ADMIN" ? <Shield size={10} /> : <UserIcon size={10} />}
                       {u.role}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.active ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"}`}>
+                      {u.active ? "Active" : "Inactive"}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs text-zinc-400">

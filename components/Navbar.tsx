@@ -22,10 +22,11 @@ const authLinks: { href: string; label: string; icon: ReactNode }[] = [
 ];
 
 const adminLinks: { href: string; label: string; icon: ReactNode }[] = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: <Home size={16} /> },
   { href: "/admin/bookings", label: "Bookings", icon: <ClipboardList size={16} /> },
   { href: "/admin/payments", label: "Payments", icon: <ShieldCheck size={16} /> },
-  { href: "/admin/messages", label: "Messages", icon: <MessageCircle size={16} /> },
   { href: "/admin/users", label: "Users", icon: <Users size={16} /> },
+  { href: "/admin/messages", label: "Messages", icon: <MessageCircle size={16} /> },
 ];
 
 export default function Navbar() {
@@ -146,11 +147,7 @@ export default function Navbar() {
           ))}
           {user ? (
             <>
-              {user.role === "ADMIN" && (
-                <Link href="/admin/bookings" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
-                  <ShieldCheck size={18} /> Admin Bookings
-                </Link>
-              )}
+
               <Link href="/profile" className="flex items-center gap-3 rounded-lg px-3 py-3 text-base active:bg-zinc-100 dark:active:bg-zinc-800" role="menuitem">
                 <User size={18} /> My Account
               </Link>

@@ -28,7 +28,7 @@ function LoginForm() {
     try {
       const res = await api.auth.login(form);
       setAuth(res.data.user, res.data.token);
-      const dest = res.data.user.role === "ADMIN" ? "/admin/bookings" : redirectTo;
+      const dest = res.data.user.role === "ADMIN" ? "/admin/dashboard" : redirectTo;
       router.push(dest);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed. Please check your email and password.");

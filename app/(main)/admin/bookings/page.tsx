@@ -1,36 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
-import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { Booking } from "@/lib/types";
 import { Search, ClipboardList, ExternalLink } from "lucide-react";
 
 export default function AdminBookingsPage() {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== "ADMIN")) router.push("/home");
-  }, [user, isLoading, router]);
-
-  useEffect(() => {
-    if (user?.role === "ADMIN") {
-      api.bookings.getAll()
-        .then((res) => setBookings(res.data))
-        .catch((err) => setError(err instanceof Error ? err.message : "Failed to load"))
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
-
-  if (isLoading || !user || user.role !== "ADMIN") {
-    return <div className="flex justify-center py-24"><div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" /></div>;
-  }
+    api.bookings.getAll()
+      .then((res) => setBookings(res.data))
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load"))
+      .finally(() => setLoading(false));
+  }, []);
 
   const filtered = search
     ? bookings.filter((b) =>
@@ -46,7 +32,7 @@ export default function AdminBookingsPage() {
         <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
           <ClipboardList size={22} /> All Bookings
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">All service bookings from users.</p>
+        <p className="mt-1 text-sm text-zinc-500">{bookings.length} bookings from all users.</p>
       </div>
 
       <div className="relative sm:max-w-xs">
@@ -77,9 +63,8 @@ export default function AdminBookingsPage() {
               <p className="font-medium">{b.name}</p>
               {b.description && <p className="mt-1 text-xs text-zinc-500 line-clamp-2">{b.description}</p>}
               <div className="mt-2 space-y-1 text-sm">
-                <p className="text-zinc-500">Amount: <span className="font-bold text-emerald-600">{b.currency} {b.amount?.toFixed(2)}</span></p>
                 {b.pageLink && <a href={b.pageLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-emerald-600 hover:underline"><ExternalLink size={12} /> {b.pageLink}</a>}
-                <p className="text-xs text-zinc-400">{new Date(b.createdAt).toLocaleDateString()}</p>
+                {b.loginUsername && <p className="text-xs text-zinc-400">Login: {b.loginUsername}</p>}
               </div>
             </div>
           ))}
@@ -91,10 +76,9 @@ export default function AdminBookingsPage() {
             <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
               <tr>
                 <th className="px-4 py-3 font-medium">Service</th>
-                <th className="px-4 py-3 font-medium">Amount</th>
                 <th className="px-4 py-3 font-medium">Link</th>
                 <th className="px-4 py-3 font-medium">Login</th>
-                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -104,12 +88,11 @@ export default function AdminBookingsPage() {
                     <p className="font-medium">{b.name}</p>
                     {b.description && <p className="max-w-[200px] truncate text-xs text-zinc-400">{b.description}</p>}
                   </td>
-                  <td className="px-4 py-3 font-bold text-emerald-600">{b.currency} {b.amount?.toFixed(2)}</td>
                   <td className="px-4 py-3">
                     {b.pageLink ? <a href={b.pageLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-emerald-600 hover:underline"><ExternalLink size={12} /> Open</a> : "—"}
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{b.loginUsername || "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-zinc-400">{new Date(b.createdAt).toLocaleDateString()}</td>
+                  <td className="max-w-[200px] truncate px-4 py-3 text-xs text-zinc-400">{b.otherDetails || "—"}</td>
                 </tr>
               ))}
             </tbody>

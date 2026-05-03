@@ -1,14 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
-import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { Payment } from "@/lib/types";
 import { PaymentCardSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
-import { ShieldCheck, Search, Image, FileText, File, FileSpreadsheet, Paperclip, CheckCircle, XCircle, ClipboardList } from "lucide-react";
-import { ReactNode } from "react";
+import { ShieldCheck, Search, CheckCircle, XCircle, ClipboardList } from "lucide-react";
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
@@ -16,29 +13,7 @@ const STATUS_STYLES: Record<string, string> = {
   REJECTED: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
 };
 
-const FILE_ICONS: Record<string, ReactNode> = {
-  "image/": <Image size={16} className="text-zinc-400" />,
-  "application/pdf": <FileText size={16} className="text-zinc-400" />,
-  "application/msword": <File size={16} className="text-zinc-400" />,
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": <File size={16} className="text-zinc-400" />,
-  "application/vnd.ms-excel": <FileSpreadsheet size={16} className="text-zinc-400" />,
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": <FileSpreadsheet size={16} className="text-zinc-400" />,
-};
-
-function getFileIcon(ct: string) {
-  if (ct.startsWith("image/")) return FILE_ICONS["image/"];
-  return FILE_ICONS[ct] || <Paperclip size={16} className="text-zinc-400" />;
-}
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / 1024 / 1024).toFixed(2) + " MB";
-}
-
 export default function AdminPaymentsPage() {
-  const { user, isLoading: authLoading } = useAuth();
-  const router = useRouter();
   const { toast } = useToast();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,14 +24,8 @@ export default function AdminPaymentsPage() {
   const [adminNotes, setAdminNotes] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role !== "ADMIN")) {
-      router.push("/home");
-    }
-  }, [user, authLoading, router]);
-
-  useEffect(() => {
-    if (user?.role === "ADMIN") loadPayments();
-  }, [user]);
+    loadPayments();
+  }, []);
 
   const loadPayments = () => {
     setError("");
@@ -70,7 +39,7 @@ export default function AdminPaymentsPage() {
   const handleStatusUpdate = async (id: string, status: "VERIFIED" | "REJECTED" | "PENDING") => {
     setActionLoading(id);
     try {
-      const res = await api.payments.updateStatus(id, status, adminNotes[id] || undefined);
+      const res = await api.payments.updateStatus(id, { status, adminNote: adminNotes[id] || undefined });
       setPayments((prev) => prev.map((p) => (p.id === id ? res.data : p)));
       toast(`Payment ${status.toLowerCase()}`, "success");
     } catch (err) {
@@ -80,20 +49,12 @@ export default function AdminPaymentsPage() {
     }
   };
 
-  if (authLoading || !user || user.role !== "ADMIN") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-zinc-300 border-t-emerald-600" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
-
   const statusFiltered = filter === "ALL" ? payments : payments.filter((p) => p.status === filter);
   const filtered = search
     ? statusFiltered.filter((p) =>
-        p.userName.toLowerCase().includes(search.toLowerCase()) ||
-        p.userEmail.toLowerCase().includes(search.toLowerCase()) ||
-        p.bookingName.toLowerCase().includes(search.toLowerCase())
+        p.userName?.toLowerCase().includes(search.toLowerCase()) ||
+        p.userEmail?.toLowerCase().includes(search.toLowerCase()) ||
+        p.bookingId?.toLowerCase().includes(search.toLowerCase())
       )
     : statusFiltered;
 
@@ -108,14 +69,13 @@ export default function AdminPaymentsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl"><ShieldCheck size={22} /> Payment Submissions</h1>
-        <p className="mt-1 text-sm text-zinc-500">Review uploaded payment proofs and approve or reject them.</p>
+        <p className="mt-1 text-sm text-zinc-500">Review and approve or reject payments.</p>
       </div>
 
-      {/* Search + Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-          <input type="text" placeholder="Search by user or service..." value={search}
+          <input type="text" placeholder="Search by user or booking..." value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-lg border border-zinc-300 py-2 pl-9 pr-4 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
         </div>
@@ -157,29 +117,19 @@ export default function AdminPaymentsPage() {
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[p.status]}`}>{p.status}</span>
                   </div>
                   <p className="mt-1 text-sm text-zinc-500">
-                    Service: <span className="font-medium text-zinc-900 dark:text-white">{p.bookingName}</span>
-                    {p.amount ? <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">EUR {p.amount.toFixed(2)}</span> : null}
+                    Booking: <span className="font-medium text-zinc-900 dark:text-white">{p.bookingId}</span>
+                    {p.amount ? <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">{p.currency} {p.amount.toFixed(2)}</span> : null}
                   </p>
                   <p className="text-xs text-zinc-400">{new Date(p.createdAt).toLocaleString()}</p>
                 </div>
 
-                <a href={api.payments.getFileUrl(p.id)} target="_blank" rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
-                  {getFileIcon(p.contentType)}
-                  <div className="min-w-0">
-                    <p className="max-w-[150px] truncate text-xs font-medium">{p.originalFileName}</p>
-                    <p className="text-xs text-zinc-400">{formatSize(p.fileSize)}</p>
-                  </div>
-                  <span className="text-xs text-emerald-600">View →</span>
-                </a>
+                {p.imageUrl && (
+                  <a href={p.imageUrl} target="_blank" rel="noopener noreferrer"
+                    className="shrink-0 rounded-lg border border-zinc-200 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                    <span className="text-xs text-emerald-600">View Proof →</span>
+                  </a>
+                )}
               </div>
-
-              {p.note && (
-                <div className="mt-3 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
-                  <span className="text-xs font-medium text-zinc-400">User note:</span>
-                  <p className="mt-0.5 text-zinc-600 dark:text-zinc-300">{p.note}</p>
-                </div>
-              )}
 
               {p.adminNote && (
                 <div className="mt-2 rounded-lg bg-blue-50 p-3 text-sm dark:bg-blue-900/20">

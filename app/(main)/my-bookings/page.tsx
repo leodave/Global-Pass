@@ -8,12 +8,12 @@ import AuthGuard from "@/components/AuthGuard";
 import { PaymentCardSkeleton } from "@/components/Skeleton";
 import { EmptyBookingsIllustration } from "@/components/Illustrations";
 import { useToast } from "@/components/Toast";
-import { ClipboardList, Clock, CheckCircle2, XCircle } from "lucide-react";
+import { Clock, CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
 
 function MyBookingsContent() {
   const { user } = useAuth();
-  const [bookings, setBookings] = useState<Payment[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -21,8 +21,8 @@ function MyBookingsContent() {
 
   useEffect(() => {
     if (user) {
-      api.payments.getMy(user.id)
-        .then((res) => setBookings(res.data))
+      api.payments.getMy()
+        .then((res) => setPayments(res.data))
         .catch((err) => setError(err instanceof Error ? err.message : "Failed to load bookings."))
         .finally(() => setLoading(false));
     }
@@ -33,7 +33,7 @@ function MyBookingsContent() {
     setCancellingId(id);
     try {
       await api.payments.cancel(id);
-      setBookings((prev) => prev.filter((b) => b.id !== id));
+      setPayments((prev) => prev.filter((b) => b.id !== id));
       toast("Payment cancelled", "success");
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to cancel", "error");
@@ -59,12 +59,8 @@ function MyBookingsContent() {
           <circle cx="37" cy="35" r="3.5" className="fill-amber-400" />
         </svg>
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl">
-            My Bookings
-          </h1>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            Track your payment submissions and booking status.
-          </p>
+          <h1 className="text-xl font-bold sm:text-2xl">My Bookings</h1>
+          <p className="mt-0.5 text-sm text-zinc-500">Track your payment submissions and booking status.</p>
         </div>
       </div>
 
@@ -78,49 +74,47 @@ function MyBookingsContent() {
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => <PaymentCardSkeleton key={i} />)}
         </div>
-      ) : bookings.length === 0 ? (
+      ) : payments.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 p-8 text-center sm:p-10 dark:border-zinc-700">
           <EmptyBookingsIllustration className="mx-auto h-24 w-24" />
           <p className="mt-3 font-medium">No bookings yet</p>
-          <p className="mt-1 text-sm text-zinc-500">Once you book a service and upload payment proof, it will show up here.</p>
+          <p className="mt-1 text-sm text-zinc-500">Once you book a service, it will show up here.</p>
           <Link href="/booking" className="mt-3 inline-block text-sm font-medium text-emerald-600 hover:underline">
             Browse services →
           </Link>
         </div>
       ) : (
         <div className="space-y-3">
-          {bookings.map((b) => (
-            <Link key={b.id} href={`/booking/${b.bookingId}`} className="block">
-            <div className="card-hover rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+          {payments.map((p) => (
+            <div key={p.id} className="card-hover rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  {b.status === "VERIFIED" ? <CheckCircle2 size={16} className="text-green-500" /> : b.status === "REJECTED" ? <XCircle size={16} className="text-red-500" /> : <Clock size={16} className="text-yellow-500" />}
-                  <p className="font-semibold">{b.bookingName}</p>
+                  {p.status === "VERIFIED" ? <CheckCircle2 size={16} className="text-green-500" /> : p.status === "REJECTED" ? <XCircle size={16} className="text-red-500" /> : <Clock size={16} className="text-yellow-500" />}
+                  <p className="font-semibold">Booking {p.bookingId.substring(0, 8)}...</p>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                  b.status === "VERIFIED" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                    : b.status === "REJECTED" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                  p.status === "VERIFIED" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                    : p.status === "REJECTED" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                     : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
-                }`}>{b.status}</span>
+                }`}>{p.status}</span>
               </div>
               <p className="mt-1 text-xs text-zinc-400">
-                {b.amount ? `EUR ${b.amount.toFixed(2)} · ` : ""}{b.originalFileName} · {new Date(b.createdAt).toLocaleDateString()}
+                {p.amount ? `${p.currency} ${p.amount.toFixed(2)} · ` : ""}{new Date(p.createdAt).toLocaleDateString()}
               </p>
-              {b.adminNote && (
+              {p.adminNote && (
                 <p className="mt-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
-                  Admin: {b.adminNote}
+                  Admin: {p.adminNote}
                 </p>
               )}
-              {b.status === "PENDING" && (
+              {p.status === "PENDING" && (
                 <button
-                  onClick={(e) => { e.preventDefault(); handleCancel(b.id); }}
-                  disabled={cancellingId === b.id}
+                  onClick={() => handleCancel(p.id)}
+                  disabled={cancellingId === p.id}
                   className="mt-2 text-xs text-red-600 hover:underline disabled:opacity-50">
-                  {cancellingId === b.id ? "Cancelling..." : "Cancel payment"}
+                  {cancellingId === p.id ? "Cancelling..." : "Cancel payment"}
                 </button>
               )}
             </div>
-            </Link>
           ))}
         </div>
       )}

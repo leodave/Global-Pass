@@ -22,11 +22,7 @@ export interface Booking {
   pageLink: string;
   loginUsername: string;
   loginPassword: string;
-  amount: number;
-  currency: string;
   otherDetails: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface SignupRequest {
@@ -47,19 +43,30 @@ export interface LoginResponse {
 
 export interface Payment {
   id: string;
+  amount: number | null;
+  currency: string;
+  imageUrl: string | null;
+  status: "PENDING" | "VERIFIED" | "REJECTED";
+  adminNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+  bookingId: string;
   userId: number;
   userName: string;
   userEmail: string;
+}
+
+export interface CreatePaymentRequest {
   bookingId: string;
-  bookingName: string;
-  amount: number | null;
-  originalFileName: string;
-  contentType: string;
-  fileSize: number;
-  note: string;
+  amount: number;
+  currency: string;
+  imageUrl?: string;
+  adminNote?: string;
+}
+
+export interface StatusUpdateRequest {
   status: "PENDING" | "VERIFIED" | "REJECTED";
-  adminNote: string;
-  createdAt: string;
+  adminNote?: string;
 }
 
 // Validation helpers
