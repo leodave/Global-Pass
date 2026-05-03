@@ -225,7 +225,7 @@ export default function HomePage() {
             <div className="flex items-center justify-center gap-8 text-center sm:gap-14">
               <div>
                 <AnimatedCounter target={50} suffix="+" />
-                <p className="mt-0.5 text-xs text-zinc-500">Payments</p>
+                <p className="mt-0.5 text-xs text-zinc-500">Transactions</p>
               </div>
               <div className="h-8 w-px bg-zinc-200 dark:bg-zinc-700" />
               <div>
