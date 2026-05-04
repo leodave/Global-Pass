@@ -81,7 +81,7 @@ export default function AdminDashboardPage() {
                     <p className="text-xs text-zinc-400">{p.userEmail} · {new Date(p.createdAt).toLocaleDateString()}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-emerald-600">EUR {p.amount?.toFixed(2)}</p>
+                    <p className="text-sm font-bold text-emerald-600">{p.currency || "EUR"} {p.amount?.toFixed(2)}</p>
                     <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">PENDING</span>
                   </div>
                 </div>

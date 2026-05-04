@@ -49,10 +49,9 @@ export interface Payment {
   bookingId: string;
   bookingName: string;
   amount: number | null;
-  originalFileName: string;
-  contentType: string;
-  fileSize: number;
-  note: string | null;
+  currency: string | null;
+  imageUrl: string | null;
+  paymentReference: string | null;
   status: "PENDING" | "VERIFIED" | "REJECTED";
   adminNote: string | null;
   createdAt: string;
@@ -63,7 +62,6 @@ export interface StatusUpdateRequest {
   adminNote?: string;
 }
 
-// Validation helpers
 export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }

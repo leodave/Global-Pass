@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
 import { Payment } from "@/lib/types";
@@ -8,8 +8,15 @@ import AuthGuard from "@/components/AuthGuard";
 import { PaymentCardSkeleton } from "@/components/Skeleton";
 import { EmptyBookingsIllustration } from "@/components/Illustrations";
 import { useToast } from "@/components/Toast";
-import { Clock, CheckCircle2, XCircle } from "lucide-react";
+import { Clock, CheckCircle2, XCircle, Upload } from "lucide-react";
 import Link from "next/link";
+
+const ALLOWED_TYPES = [
+  "image/png", "image/jpeg", "image/webp", "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+const MAX_SIZE = 10 * 1024 * 1024;
 
 function MyBookingsContent() {
   const { user } = useAuth();
@@ -17,6 +24,9 @@ function MyBookingsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [reuploadingId, setReuploadingId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const reuploadTargetId = useRef<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -42,6 +52,32 @@ function MyBookingsContent() {
     }
   };
 
+  const handleReuploadClick = (id: string) => {
+    reuploadTargetId.current = id;
+    fileInputRef.current?.click();
+  };
+
+  const handleReuploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const id = reuploadTargetId.current;
+    if (!file || !id) return;
+    if (file.size > MAX_SIZE) { toast("File exceeds 10MB limit.", "error"); return; }
+    if (!ALLOWED_TYPES.includes(file.type)) { toast("File type not supported.", "error"); return; }
+
+    setReuploadingId(id);
+    try {
+      const res = await api.payments.reupload(id, file);
+      setPayments((prev) => prev.map((p) => (p.id === id ? res.data : p)));
+      toast("File replaced successfully", "success");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to replace file", "error");
+    } finally {
+      setReuploadingId(null);
+      reuploadTargetId.current = null;
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   return (
     <div className="relative mx-auto max-w-2xl space-y-5 sm:space-y-6">
       <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-indigo-100 via-purple-50 to-violet-100 dark:from-indigo-950/30 dark:via-black dark:to-violet-950/30" />
@@ -63,6 +99,9 @@ function MyBookingsContent() {
           <p className="mt-0.5 text-sm text-zinc-500">Track your payment submissions and booking status.</p>
         </div>
       </div>
+
+      {/* Hidden file input for reupload */}
+      <input ref={fileInputRef} type="file" className="hidden" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx" onChange={handleReuploadFile} />
 
       {error && (
         <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/20" role="alert">
@@ -99,7 +138,7 @@ function MyBookingsContent() {
                 }`}>{p.status}</span>
               </div>
               <p className="mt-1 text-xs text-zinc-400">
-                {p.amount ? `${p.amount.toFixed(2)} · ` : ""}{p.originalFileName} · {new Date(p.createdAt).toLocaleDateString()}
+                {p.amount ? `${p.currency || "EUR"} ${p.amount.toFixed(2)} · ` : ""}{new Date(p.createdAt).toLocaleDateString()}
               </p>
               {p.adminNote && (
                 <p className="mt-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
@@ -107,12 +146,20 @@ function MyBookingsContent() {
                 </p>
               )}
               {p.status === "PENDING" && (
-                <button
-                  onClick={() => handleCancel(p.id)}
-                  disabled={cancellingId === p.id}
-                  className="mt-2 text-xs text-red-600 hover:underline disabled:opacity-50">
-                  {cancellingId === p.id ? "Cancelling..." : "Cancel payment"}
-                </button>
+                <div className="mt-2 flex items-center gap-3">
+                  <button
+                    onClick={() => handleReuploadClick(p.id)}
+                    disabled={reuploadingId === p.id}
+                    className="flex items-center gap-1 text-xs text-emerald-600 hover:underline disabled:opacity-50">
+                    <Upload size={12} /> {reuploadingId === p.id ? "Uploading..." : "Replace file"}
+                  </button>
+                  <button
+                    onClick={() => handleCancel(p.id)}
+                    disabled={cancellingId === p.id}
+                    className="text-xs text-red-600 hover:underline disabled:opacity-50">
+                    {cancellingId === p.id ? "Cancelling..." : "Cancel payment"}
+                  </button>
+                </div>
               )}
             </div>
           ))}

@@ -5,27 +5,13 @@ import { api } from "@/lib/api";
 import { Payment } from "@/lib/types";
 import { PaymentCardSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
-import { ShieldCheck, Search, CheckCircle, XCircle, ClipboardList, Image, FileText, File, Paperclip } from "lucide-react";
-import { ReactNode } from "react";
+import { ShieldCheck, Search, CheckCircle, XCircle, ClipboardList, ExternalLink } from "lucide-react";
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
   VERIFIED: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   REJECTED: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
 };
-
-function getFileIcon(ct: string): ReactNode {
-  if (ct?.startsWith("image/")) return <Image size={16} className="text-zinc-400" />;
-  if (ct?.includes("pdf")) return <FileText size={16} className="text-zinc-400" />;
-  if (ct?.includes("word") || ct?.includes("document")) return <File size={16} className="text-zinc-400" />;
-  return <Paperclip size={16} className="text-zinc-400" />;
-}
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / 1024 / 1024).toFixed(2) + " MB";
-}
 
 export default function AdminPaymentsPage() {
   const { toast } = useToast();
@@ -37,9 +23,7 @@ export default function AdminPaymentsPage() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [adminNotes, setAdminNotes] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    loadPayments();
-  }, []);
+  useEffect(() => { loadPayments(); }, []);
 
   const loadPayments = () => {
     setError("");
@@ -111,9 +95,7 @@ export default function AdminPaymentsPage() {
       )}
 
       {loading ? (
-        <div className="space-y-4">
-          {Array.from({ length: 4 }).map((_, i) => <PaymentCardSkeleton key={i} />)}
-        </div>
+        <div className="space-y-4">{Array.from({ length: 4 }).map((_, i) => <PaymentCardSkeleton key={i} />)}</div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
           <ClipboardList size={32} className="mx-auto text-zinc-300 dark:text-zinc-600" />
@@ -132,26 +114,24 @@ export default function AdminPaymentsPage() {
                   </div>
                   <p className="mt-1 text-sm text-zinc-500">
                     Service: <span className="font-medium text-zinc-900 dark:text-white">{p.bookingName}</span>
-                    {p.amount ? <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">EUR {p.amount.toFixed(2)}</span> : null}
+                    {p.amount ? <span className="ml-2 font-semibold text-emerald-600 dark:text-emerald-400">{p.currency || "EUR"} {p.amount.toFixed(2)}</span> : null}
                   </p>
                   <p className="text-xs text-zinc-400">{new Date(p.createdAt).toLocaleString()}</p>
                 </div>
 
-                <a href={api.payments.getFileUrl(p.id)} target="_blank" rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
-                  {getFileIcon(p.contentType)}
-                  <div className="min-w-0">
-                    <p className="max-w-[150px] truncate text-xs font-medium">{p.originalFileName}</p>
-                    <p className="text-xs text-zinc-400">{formatSize(p.fileSize)}</p>
-                  </div>
-                  <span className="text-xs text-emerald-600">View →</span>
-                </a>
+                {p.imageUrl && (
+                  <a href={api.payments.getFileUrl(p.id)} target="_blank" rel="noopener noreferrer"
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                    <ExternalLink size={14} className="text-emerald-600" />
+                    <span className="text-xs text-emerald-600">View Proof →</span>
+                  </a>
+                )}
               </div>
 
-              {p.note && (
-                <div className="mt-3 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
-                  <span className="text-xs font-medium text-zinc-400">User note:</span>
-                  <p className="mt-0.5 text-zinc-600 dark:text-zinc-300">{p.note}</p>
+              {p.paymentReference && (
+                <div className="mt-2 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
+                  <span className="text-xs font-medium text-zinc-400">Payment ref:</span>
+                  <p className="mt-0.5 text-zinc-600 dark:text-zinc-300">{p.paymentReference}</p>
                 </div>
               )}
 

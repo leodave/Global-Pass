@@ -45,10 +45,10 @@ function BookingContent() {
     pageLink: "",
     loginUsername: "",
     loginPassword: "",
-    amount: "",
-    currency: "EUR",
     otherDetails: "",
   });
+  const [amount, setAmount] = useState("");
+  const [currency, setCurrency] = useState("EUR");
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
   const [fileError, setFileError] = useState("");
@@ -63,7 +63,7 @@ function BookingContent() {
       .catch(() => {});
   }, []);
 
-  const etbAmount = form.amount && eurRate ? (parseFloat(form.amount) * eurRate).toFixed(2) : "";
+  const etbAmount = amount && eurRate ? (parseFloat(amount) * eurRate).toFixed(2) : "";
   const update = (field: string, value: string) => setForm((prev) => ({ ...prev, [field]: value }));
 
   const validateStep1 = () => {
@@ -71,12 +71,12 @@ function BookingContent() {
     if (!form.pageLink.startsWith("http")) return "Please enter a valid URL.";
     if (!form.loginUsername.trim()) return "Please enter the login username.";
     if (!form.loginPassword.trim()) return "Please enter the login password.";
-    if (!form.amount || parseFloat(form.amount) <= 0) return "Please enter a valid amount.";
-    if (!form.currency) return "Please select a currency.";
     return "";
   };
 
   const validateStep2 = () => {
+    if (!amount || parseFloat(amount) <= 0) return "Please enter a valid amount.";
+    if (!currency) return "Please select a currency.";
     if (!file) return "Please upload your payment proof.";
     return "";
   };
@@ -117,7 +117,8 @@ function BookingContent() {
         file,
         bookingRes.data.id,
         user.id,
-        parseFloat(form.amount),
+        parseFloat(amount),
+        currency,
         note || undefined,
       );
 
@@ -143,7 +144,7 @@ function BookingContent() {
           <p className="mt-2 text-sm text-zinc-500">We&apos;ve received your request and payment proof. We&apos;ll review within 24 hours.</p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link href="/my-bookings" className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">View My Bookings</Link>
-            <button onClick={() => { setSubmitted(false); setStep(0); setFile(null); setNote(""); setForm({ name: "", description: "", pageLink: "", loginUsername: "", loginPassword: "", amount: "", currency: "EUR", otherDetails: "" }); }}
+            <button onClick={() => { setSubmitted(false); setStep(0); setFile(null); setNote(""); setAmount(""); setCurrency("EUR"); setForm({ name: "", description: "", pageLink: "", loginUsername: "", loginPassword: "", otherDetails: "" }); }}
               className="rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800">Book Another</button>
           </div>
         </div>
@@ -185,6 +186,7 @@ function BookingContent() {
 
       <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
 
+        {/* Step 1: Service Details */}
         {step === 0 && (
           <div className="space-y-3 animate-fade-up">
             <h2 className="text-base font-semibold">Service Details</h2>
@@ -220,27 +222,6 @@ function BookingContent() {
                   className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
               </div>
             </div>
-            <div className="grid grid-cols-[1fr_80px] gap-2">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-500">Amount *</label>
-                <input type="number" min="0" step="any" required value={form.amount} onChange={(e) => update("amount", e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-500">Currency</label>
-                <select value={form.currency} onChange={(e) => update("currency", e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 px-2 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900">
-                  <option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="SAR">SAR</option>
-                </select>
-              </div>
-            </div>
-            {eurRate > 0 && form.amount && (
-              <div className="flex items-center gap-1.5 rounded-md bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
-                <Calculator size={12} className="text-emerald-600" />
-                <span>≈ <span className="font-semibold text-emerald-600 dark:text-emerald-400">{parseFloat(etbAmount).toLocaleString()} ETB</span></span>
-              </div>
-            )}
             <div>
               <label className="mb-1 block text-xs font-medium text-zinc-500">Other Details</label>
               <textarea rows={2} value={form.otherDetails} onChange={(e) => update("otherDetails", e.target.value)}
@@ -250,36 +231,64 @@ function BookingContent() {
           </div>
         )}
 
+        {/* Step 2: Payment — amount, currency, file upload, note */}
         {step === 1 && (
           <div className="space-y-4 animate-fade-up">
-            <h2 className="text-base font-semibold">Upload Payment Proof</h2>
-            <p className="text-xs text-zinc-500">Upload a screenshot or PDF of your payment receipt.</p>
-            {!file ? (
-              <label className="flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-zinc-300 p-8 transition hover:border-emerald-400 dark:border-zinc-700">
-                <Upload size={32} className="text-zinc-400" />
-                <span className="text-sm font-medium">Click to upload</span>
-                <span className="text-xs text-zinc-400">PNG, JPG, PDF, DOC — Max 10MB</span>
-                <input type="file" className="hidden" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx" onChange={handleFileChange} />
-              </label>
-            ) : (
-              <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/30 p-3 dark:border-emerald-800 dark:bg-emerald-950/10">
-                {getFileIcon(file.type)}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{file.name}</p>
-                  <p className="text-xs text-zinc-400">{formatSize(file.size)}</p>
-                </div>
-                <button onClick={() => setFile(null)} className="text-zinc-400 hover:text-red-500"><X size={16} /></button>
+            <h2 className="text-base font-semibold">Payment Details & Proof</h2>
+
+            <div className="grid grid-cols-[1fr_80px] gap-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-500">Amount *</label>
+                <input type="number" min="0" step="any" required value={amount} onChange={(e) => setAmount(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-500">Currency</label>
+                <select value={currency} onChange={(e) => setCurrency(e.target.value)}
+                  className="w-full rounded-md border border-zinc-300 px-2 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900">
+                  <option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="SAR">SAR</option>
+                </select>
+              </div>
+            </div>
+            {eurRate > 0 && amount && (
+              <div className="flex items-center gap-1.5 rounded-md bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
+                <Calculator size={12} className="text-emerald-600" />
+                <span>≈ <span className="font-semibold text-emerald-600 dark:text-emerald-400">{parseFloat(etbAmount).toLocaleString()} ETB</span></span>
               </div>
             )}
-            {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+
+            <div className="border-t border-zinc-200 pt-4 dark:border-zinc-700">
+              <p className="mb-2 text-xs font-medium text-zinc-500">Upload Payment Proof *</p>
+              {!file ? (
+                <label className="flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-zinc-300 p-6 transition hover:border-emerald-400 dark:border-zinc-700">
+                  <Upload size={28} className="text-zinc-400" />
+                  <span className="text-sm font-medium">Click to upload</span>
+                  <span className="text-xs text-zinc-400">PNG, JPG, PDF, DOC — Max 10MB</span>
+                  <input type="file" className="hidden" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx" onChange={handleFileChange} />
+                </label>
+              ) : (
+                <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/30 p-3 dark:border-emerald-800 dark:bg-emerald-950/10">
+                  {getFileIcon(file.type)}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{file.name}</p>
+                    <p className="text-xs text-zinc-400">{formatSize(file.size)}</p>
+                  </div>
+                  <button onClick={() => setFile(null)} className="text-zinc-400 hover:text-red-500"><X size={16} /></button>
+                </div>
+              )}
+              {fileError && <p className="mt-1 text-xs text-red-600">{fileError}</p>}
+            </div>
+
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-500">Note (optional)</label>
-              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Bank transfer ref #12345"
+              <label className="mb-1 block text-xs font-medium text-zinc-500">Payment Reference (optional)</label>
+              <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. CBE ref #12345, transaction ID..."
                 className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-zinc-700 dark:bg-zinc-900" />
             </div>
           </div>
         )}
 
+        {/* Step 3: Review */}
         {step === 2 && (
           <div className="space-y-4 animate-fade-up">
             <h2 className="text-base font-semibold">Review Your Booking</h2>
@@ -288,13 +297,12 @@ function BookingContent() {
               {form.description && <div className="flex justify-between"><span className="text-zinc-500">Description</span><span className="max-w-[200px] truncate font-medium">{form.description}</span></div>}
               <div className="flex justify-between"><span className="text-zinc-500">Link</span><span className="max-w-[200px] truncate font-medium text-emerald-600">{form.pageLink}</span></div>
               {form.loginUsername && <div className="flex justify-between"><span className="text-zinc-500">Username</span><span className="font-medium">{form.loginUsername}</span></div>}
-              <div className="border-t border-zinc-200 dark:border-zinc-700" />
-              <div className="flex justify-between"><span className="text-zinc-500">Amount</span><span className="font-bold text-emerald-600">{form.currency} {form.amount}</span></div>
-              {etbAmount && <div className="flex justify-between"><span className="text-zinc-500">≈ ETB</span><span className="font-medium">{parseFloat(etbAmount).toLocaleString()}</span></div>}
               {form.otherDetails && <div><span className="text-zinc-500">Details</span><p className="mt-1 text-xs">{form.otherDetails}</p></div>}
               <div className="border-t border-zinc-200 dark:border-zinc-700" />
+              <div className="flex justify-between"><span className="text-zinc-500">Amount</span><span className="font-bold text-emerald-600">{currency} {amount}</span></div>
+              {etbAmount && <div className="flex justify-between"><span className="text-zinc-500">≈ ETB</span><span className="font-medium">{parseFloat(etbAmount).toLocaleString()}</span></div>}
               {file && <div className="flex items-center gap-2">{getFileIcon(file.type)}<span className="text-xs">{file.name} ({formatSize(file.size)})</span></div>}
-              {note && <div className="flex justify-between"><span className="text-zinc-500">Note</span><span className="text-xs">{note}</span></div>}
+              {note && <div className="flex justify-between"><span className="text-zinc-500">Reference</span><span className="text-xs">{note}</span></div>}
             </div>
           </div>
         )}

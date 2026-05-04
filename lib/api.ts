@@ -100,13 +100,14 @@ export const bookingsApi = {
 
 // ─── Payments (multipart file upload) ─────────────────────────────
 export const paymentsApi = {
-  upload: async (file: File, bookingId: string, userId: number, amount?: number, note?: string): Promise<ApiResponse<Payment>> => {
+  upload: async (file: File, bookingId: string, userId: number, amount?: number, currency?: string, note?: string): Promise<ApiResponse<Payment>> => {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("bookingId", bookingId);
     formData.append("userId", String(userId));
     if (amount) formData.append("amount", String(amount));
-    if (note) formData.append("note", note);
+    if (currency) formData.append("currency", currency);
+    if (note) formData.append("paymentReference", note);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30_000);
@@ -141,6 +142,38 @@ export const paymentsApi = {
   updateStatus: (id: string, data: StatusUpdateRequest) =>
     request<Payment>(`/api/payments/${id}/status`, { method: "PUT", body: JSON.stringify(data) }),
   cancel: (id: string) => request<void>(`/api/payments/${id}`, { method: "DELETE" }),
+  reupload: async (id: string, file: File): Promise<ApiResponse<Payment>> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+    try {
+      const token = getAuthToken();
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${PROXY}/api/payments/${id}/file`, {
+        method: "PUT",
+        signal: controller.signal,
+        headers,
+        body: formData,
+      });
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ message: "Reupload failed" }));
+        throw new ApiError(error.message || `HTTP ${res.status}`, res.status);
+      }
+      return res.json();
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw new ApiError("Upload timed out. Please try again.", 408);
+      }
+      throw new ApiError("Network error. Please check your connection.", 0);
+    } finally {
+      clearTimeout(timeout);
+    }
+  },
   getFileUrl: (id: string) => `${PROXY}/api/payments/${id}/file`,
 };
 
