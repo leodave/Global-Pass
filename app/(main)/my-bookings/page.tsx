@@ -21,7 +21,7 @@ function MyBookingsContent() {
 
   useEffect(() => {
     if (user) {
-      api.payments.getMy()
+      api.payments.getMy(user.id)
         .then((res) => setPayments(res.data))
         .catch((err) => setError(err instanceof Error ? err.message : "Failed to load bookings."))
         .finally(() => setLoading(false));
@@ -90,7 +90,7 @@ function MyBookingsContent() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {p.status === "VERIFIED" ? <CheckCircle2 size={16} className="text-green-500" /> : p.status === "REJECTED" ? <XCircle size={16} className="text-red-500" /> : <Clock size={16} className="text-yellow-500" />}
-                  <p className="font-semibold">Booking {p.bookingId.substring(0, 8)}...</p>
+                  <p className="font-semibold">{p.bookingName}</p>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                   p.status === "VERIFIED" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
@@ -99,7 +99,7 @@ function MyBookingsContent() {
                 }`}>{p.status}</span>
               </div>
               <p className="mt-1 text-xs text-zinc-400">
-                {p.amount ? `${p.currency} ${p.amount.toFixed(2)} · ` : ""}{new Date(p.createdAt).toLocaleDateString()}
+                {p.amount ? `${p.amount.toFixed(2)} · ` : ""}{p.originalFileName} · {new Date(p.createdAt).toLocaleDateString()}
               </p>
               {p.adminNote && (
                 <p className="mt-2 rounded-lg bg-blue-50 p-2 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">

@@ -43,25 +43,19 @@ export interface LoginResponse {
 
 export interface Payment {
   id: string;
-  amount: number | null;
-  currency: string;
-  imageUrl: string | null;
-  status: "PENDING" | "VERIFIED" | "REJECTED";
-  adminNote: string | null;
-  createdAt: string;
-  updatedAt: string;
-  bookingId: string;
   userId: number;
   userName: string;
   userEmail: string;
-}
-
-export interface CreatePaymentRequest {
   bookingId: string;
-  amount: number;
-  currency: string;
-  imageUrl?: string;
-  adminNote?: string;
+  bookingName: string;
+  amount: number | null;
+  originalFileName: string;
+  contentType: string;
+  fileSize: number;
+  note: string | null;
+  status: "PENDING" | "VERIFIED" | "REJECTED";
+  adminNote: string | null;
+  createdAt: string;
 }
 
 export interface StatusUpdateRequest {

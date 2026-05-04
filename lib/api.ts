@@ -1,4 +1,4 @@
-import { ApiResponse, User, Booking, Payment, SignupRequest, LoginRequest, LoginResponse, CreatePaymentRequest, StatusUpdateRequest } from "./types";
+import { ApiResponse, User, Booking, Payment, SignupRequest, LoginRequest, LoginResponse, StatusUpdateRequest } from "./types";
 
 const PROXY = "/api/proxy";
 const REQUEST_TIMEOUT = 15_000;
@@ -20,6 +20,10 @@ function getAuthHeaders(): Record<string, string> {
   return headers;
 }
 
+function getAuthToken(): string | null {
+  return typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
+}
+
 async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
@@ -32,7 +36,6 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiR
     });
 
     if (!res.ok) {
-      // Only auto-logout on 401 from protected endpoints (not auth endpoints)
       if (res.status === 401 && !endpoint.startsWith("/public/")) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem("gp_user");
@@ -40,7 +43,6 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiR
         window.location.href = "/login";
         throw new ApiError("Session expired. Please log in again.", 401);
       }
-      // For 403, don't logout — just show the error
       const error = await res.json().catch(() => ({ message: `Request failed with status ${res.status}` }));
       throw new ApiError(error.message || `HTTP ${res.status}`, res.status);
     }
@@ -59,7 +61,7 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<ApiR
 
 export { ApiError };
 
-// ─── Auth ── POST public/api/auth/* ───────────────────────────────
+// ─── Auth ─────────────────────────────────────────────────────────
 export const authApi = {
   signup: (data: SignupRequest) =>
     request<LoginResponse>("/public/api/auth/signup", { method: "POST", body: JSON.stringify(data) }),
@@ -71,7 +73,7 @@ export const authApi = {
     request<void>("/public/api/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) }),
 };
 
-// ─── Users ── /api/users/* ────────────────────────────────────────
+// ─── Users ────────────────────────────────────────────────────────
 export const usersApi = {
   getById: (id: number) => request<User>(`/api/users/${id}`),
   update: (id: number, data: { name: string; email: string }) =>
@@ -80,11 +82,10 @@ export const usersApi = {
     request<void>(`/api/users/${id}/password`, { method: "PUT", body: JSON.stringify(data) }),
   deleteAccount: (id: number) =>
     request<void>(`/api/users/${id}`, { method: "DELETE" }),
-  // Admin only
   getAll: () => request<User[]>("/api/users"),
 };
 
-// ─── Bookings ── /api/users/{userId}/bookings/* + /api/bookings ─
+// ─── Bookings ─────────────────────────────────────────────────────
 export const bookingsApi = {
   getByUser: (userId: number) => request<Booking[]>(`/api/users/${userId}/bookings`),
   getById: (userId: number, id: string) => request<Booking>(`/api/users/${userId}/bookings/${id}`),
@@ -94,24 +95,55 @@ export const bookingsApi = {
     request<Booking>(`/api/users/${userId}/bookings/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   delete: (userId: number, id: string) =>
     request<void>(`/api/users/${userId}/bookings/${id}`, { method: "DELETE" }),
-  // Admin only
   getAll: () => request<Booking[]>("/api/bookings"),
 };
 
-// ─── Payments ── /api/payments/* ──────────────────────────────────
+// ─── Payments (multipart file upload) ─────────────────────────────
 export const paymentsApi = {
-  create: (data: CreatePaymentRequest) =>
-    request<Payment>("/api/payments", { method: "POST", body: JSON.stringify(data) }),
-  getMy: () => request<Payment[]>("/api/payments/my"),
-  getById: (id: string) => request<Payment>(`/api/payments/${id}`),
-  cancel: (id: string) => request<void>(`/api/payments/${id}`, { method: "DELETE" }),
-  // Admin only
+  upload: async (file: File, bookingId: string, userId: number, amount?: number, note?: string): Promise<ApiResponse<Payment>> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("bookingId", bookingId);
+    formData.append("userId", String(userId));
+    if (amount) formData.append("amount", String(amount));
+    if (note) formData.append("note", note);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+    try {
+      const token = getAuthToken();
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${PROXY}/api/payments`, {
+        method: "POST",
+        signal: controller.signal,
+        headers,
+        body: formData,
+      });
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ message: "Upload failed" }));
+        throw new ApiError(error.message || `HTTP ${res.status}`, res.status);
+      }
+      return res.json();
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw new ApiError("Upload timed out. Please try again.", 408);
+      }
+      throw new ApiError("Network error. Please check your connection.", 0);
+    } finally {
+      clearTimeout(timeout);
+    }
+  },
+  getMy: (userId: number) => request<Payment[]>(`/api/payments/my/${userId}`),
   getAll: () => request<Payment[]>("/api/payments"),
   updateStatus: (id: string, data: StatusUpdateRequest) =>
     request<Payment>(`/api/payments/${id}/status`, { method: "PUT", body: JSON.stringify(data) }),
+  cancel: (id: string) => request<void>(`/api/payments/${id}`, { method: "DELETE" }),
+  getFileUrl: (id: string) => `${PROXY}/api/payments/${id}/file`,
 };
 
-// Backward-compatible grouped export
 export const api = {
   auth: authApi,
   users: usersApi,
