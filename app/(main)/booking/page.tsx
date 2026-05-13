@@ -99,7 +99,9 @@ function BookingContent() {
         if (!currency) {
             return 'Please select a currency.';
         }
-        // if (!file) return "Please upload your payment proof."; // re-enable when file upload is ready
+        if (!file) {
+            return 'Please upload your payment proof.';
+        } // re-enable when file upload is ready
         return '';
     };
 
@@ -147,7 +149,7 @@ function BookingContent() {
     const handleSubmit = async () => {
         if (!user) {
             return;
-        } // removed: || !file  (re-add when file upload is re-enabled)
+        }
         setError('');
         setLoading(true);
         try {
@@ -164,8 +166,8 @@ function BookingContent() {
                 bookingRes.data.id,
                 parseFloat(amount),
                 currency,
-                // file ?? undefined,   // future: re-enable file
-                // note || undefined,   // future: re-enable note
+                file ?? undefined,      // re-enabled
+                // note || undefined,   // future
             );
 
             setSubmitted(true);

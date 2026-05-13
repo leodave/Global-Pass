@@ -8,7 +8,7 @@ import AuthGuard from '@/components/AuthGuard';
 import { PaymentCardSkeleton } from '@/components/Skeleton';
 import { EmptyBookingsIllustration } from '@/components/Illustrations';
 import { useToast } from '@/components/Toast';
-import { CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Upload, XCircle } from 'lucide-react';
 import Link from 'next/link';
 
 const ALLOWED_TYPES = [
@@ -61,11 +61,10 @@ function MyBookingsContent() {
         }
     };
 
-    // Re-enable when file upload is ready
-    // const handleReuploadClick = (id: string) => {
-    //     reuploadTargetId.current = id;
-    //     fileInputRef.current?.click();
-    // };
+    const handleReuploadClick = (id: string) => {
+        reuploadTargetId.current = id;
+        fileInputRef.current?.click();
+    };
 
     const handleReuploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -98,7 +97,7 @@ function MyBookingsContent() {
     };
 
     return (
-        <div className="relative mx-auto max-w-2xl space-y-5 sm:space-y-6">
+        <div className="relative mx-auto max-w-5xl space-y-5 sm:space-y-6">
             <div
                 className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-indigo-100 via-purple-50 to-violet-100 dark:from-indigo-950/30 dark:via-black dark:to-violet-950/30"/>
 
@@ -140,8 +139,8 @@ function MyBookingsContent() {
 
             {/* Loading */}
             {loading ? (
-                <div className="space-y-3">
-                    {Array.from({ length: 3 }).map((_, i) => (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
                         <PaymentCardSkeleton key={i}/>
                     ))}
                 </div>
@@ -157,35 +156,27 @@ function MyBookingsContent() {
                     </Link>
                 </div>
 
-                /* Payments list */
+                /* Payments grid */
             ) : (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {payments.map((p) => {
                         const booking = bookings.find((b) => b.id === p.bookingId);
                         return (
-                            <div key={p.id} className="card-hover rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+                            <div key={p.id} className="card-hover rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
 
-                                {/* Service name + status badge */}
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
+                                {/* Top row: name + status */}
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex min-w-0 items-center gap-1.5">
                                         {p.status === 'VERIFIED'
-                                            ? <CheckCircle2 size={16} className="text-green-500"/>
+                                            ? <CheckCircle2 size={14} className="shrink-0 text-green-500"/>
                                             : p.status === 'REJECTED'
-                                                ? <XCircle size={16} className="text-red-500"/>
-                                                : <Clock size={16} className="text-yellow-500"/>}
-                                        <p className="font-semibold">{booking?.name ?? 'Unnamed Service'}</p>
-                                        {booking?.pageLink && (
-                                            <a
-                                                href={booking.pageLink}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-500 hover:underline text-sm break-all"
-                                            >
-                                                {booking.pageLink}
-                                            </a>
-                                        )}
+                                                ? <XCircle size={14} className="shrink-0 text-red-500"/>
+                                                : <Clock size={14} className="shrink-0 text-yellow-500"/>}
+                                        <p className="truncate text-sm font-semibold">
+                                            {booking?.name ?? 'Unnamed Service'}
+                                        </p>
                                     </div>
-                                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                                         p.status === 'VERIFIED'
                                             ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                                             : p.status === 'REJECTED'
@@ -196,17 +187,52 @@ function MyBookingsContent() {
                                     </span>
                                 </div>
 
-                                {/* Amount + currency */}
-                                {p.amount && (
-                                    <p className="mt-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                        {p.currency || 'EUR'} {p.amount.toFixed(2)}
-                                    </p>
-                                )}
+                                {/* Image + details side by side */}
+                                <div className="mt-2 flex gap-2">
 
-                                {/* Date */}
-                                <p className="mt-0.5 text-xs text-zinc-400">
-                                    {new Date(p.createdAt).toLocaleDateString()}
-                                </p>
+                                    {/* Thumbnail */}
+                                    {p.imageUrl ? (
+                                        <a href={p.imageUrl} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                            <img
+                                                src={p.imageUrl}
+                                                alt="Payment proof"
+                                                className="h-16 w-16 rounded-md object-cover border border-zinc-200 dark:border-zinc-700 hover:opacity-90 transition-opacity"
+                                            />
+                                        </a>
+                                    ) : (
+                                        <div
+                                            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/50">
+                                            <Upload size={14} className="text-zinc-300 dark:text-zinc-600"/>
+                                        </div>
+                                    )}
+
+                                    {/* Details */}
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                        {p.amount && (
+                                            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                                                {p.currency || 'EUR'} {p.amount.toFixed(2)}
+                                            </p>
+                                        )}
+                                        <p className="text-xs text-zinc-400">
+                                            {new Date(p.createdAt).toLocaleDateString()}
+                                        </p>
+                                        {booking?.pageLink && (
+                                            <a
+                                                href={booking.pageLink}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="block truncate text-xs text-emerald-600 hover:underline"
+                                            >
+
+                                                {booking.pageLink}
+                                            </a>
+                                        )}
+
+                                        {booking?.description && (
+                                            <p className="truncate text-xs text-zinc-500">{booking.description}</p>
+                                        )}
+                                    </div>
+                                </div>
 
                                 {/* Admin note */}
                                 {p.adminNote && (
@@ -215,23 +241,21 @@ function MyBookingsContent() {
                                     </p>
                                 )}
 
-                                {/* Actions — only for PENDING */}
+                                {/* Actions */}
                                 {p.status === 'PENDING' && (
-                                    <div className="mt-3 flex items-center gap-3 border-t border-zinc-100 pt-2 dark:border-zinc-700">
-                                        {/* Re-enable when file upload is ready
+                                    <div className="mt-2 flex items-center gap-3 border-t border-zinc-100 pt-2 dark:border-zinc-700">
                                         <button
                                             onClick={() => handleReuploadClick(p.id)}
                                             disabled={reuploadingId === p.id}
                                             className="flex items-center gap-1 text-xs text-emerald-600 hover:underline disabled:opacity-50">
-                                            <Upload size={12} /> {reuploadingId === p.id ? 'Uploading...' : 'Replace file'}
+                                            <Upload size={12}/> {reuploadingId === p.id ? 'Uploading...' : 'Replace file'}
                                         </button>
                                         <button
                                             onClick={() => handleCancel(p.id)}
                                             disabled={cancellingId === p.id}
-                                            className="text-xs text-red-600 hover:underline disabled:opacity-50"
-                                        >
-                                            {cancellingId === p.id ? 'Cancelling...' : 'Cancel payment'}
-                                        </button>*/}
+                                            className="text-xs text-red-600 hover:underline disabled:opacity-50">
+                                            {cancellingId === p.id ? 'Cancelling...' : 'Cancel'}
+                                        </button>
                                     </div>
                                 )}
                             </div>
